@@ -93,7 +93,7 @@ Trigger verhindern Selbstbeförderung, Selbst-Admin und Kreise in der Hierarchie
 |---|---|---|
 | Heute | Ziel als großes Foto, daneben die Terminlage (Ziel/Ist je Woche, Rückmeldung, Engpass-Dialog mit eigenen nächsten Schritten), Zielerreichung groß → klein, Umsatz melden | fertig |
 | Vision | Ziele mit Bild (Galerie mit 59 Fotos je Lebensbereich, eigenes Foto, freie Fotosuche), Leitstern, Teilen | fertig, freie Suche braucht Schlüssel |
-| Mein Weg | Karriere-V, Zielposition, Auswertung inkl. Bereichsregel, Rückwärtsrechnung, Rechenbeispiel | fertig |
+| Mein Weg | Karriere-V, Zielposition, Auswertung inkl. Bereichsregel, Rückwärtsrechnung, Ist-/Soll-Organigramm mit Marge und Partnerwachstum | fertig |
 | Planung | Monatsplan mit Trichterrechnung, Wochenplan, Zähler, Reflexionsdialog | fertig |
 | Vorgänge | Pipeline (geplant/gemeldet/eingereicht), Produktion, Abrechnung | fertig |
 | Aufgaben | eigene, automatische (aus Vorgängen) und aus Reflexionen | fertig |

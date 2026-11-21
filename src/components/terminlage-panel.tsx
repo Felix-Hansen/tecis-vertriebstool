@@ -244,14 +244,17 @@ export function TerminlagePanel({ data, goalTitle }: { data: Terminlage; goalTit
         {state === "hinten" && (
           <>
             <p className="text-[15px] leading-relaxed text-white/90">
-              <span className="font-semibold text-white">Du bist gerade nicht auf Kurs:</span> Es fehlen {missing} Termine. Bei deiner Quote wären das etwa {calls} Anrufe.
+              <span className="font-semibold text-white">Du bist gerade nicht auf Kurs:</span> Es fehlen {missing} Termine.
+              {week.measures.length ? "" : ` Bei deiner Quote wären das etwa ${calls} Anrufe.`}
             </p>
-            <div className="mt-3">
+            <div className="mt-2">
               {week.measures.length ? (
                 <p className="flex items-start gap-2 text-sm text-white/80">
                   <Check className="mt-0.5 size-4 shrink-0 text-lime-500" />
-                  Deine nächsten Schritte stehen in deinen Aufgaben: {week.measures[0]}
-                  {week.measures.length > 1 ? ` (+${week.measures.length - 1})` : ""}
+                  <span className="line-clamp-1">
+                    Dein nächster Schritt: {week.measures[0]}
+                    {week.measures.length > 1 ? ` (+${week.measures.length - 1})` : ""}
+                  </span>
                 </p>
               ) : null}
               <div className="mt-3">

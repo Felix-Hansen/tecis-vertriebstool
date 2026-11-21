@@ -76,7 +76,7 @@ export default async function VisionPage() {
       )}
 
       {star && (
-        <section className="relative animate-rise overflow-hidden rounded-[2rem] bg-navy-800 text-white [animation-delay:100ms]">
+        <section className="tile tile-lg relative animate-rise overflow-hidden rounded-[2rem] bg-navy-800 text-white [animation-delay:100ms]">
           <div className="grid lg:grid-cols-[1.2fr_1fr]">
             <div className="relative p-7 sm:p-10 lg:p-12">
               <p className="flex items-center gap-2 text-sm font-medium text-lime-500">

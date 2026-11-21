@@ -66,7 +66,7 @@ export function CheckinCard({
   const measures = Array.isArray(answers.massnahmen) ? answers.massnahmen : [];
 
   return (
-    <div className={`flex h-full flex-col rounded-(--radius-card) p-5 ${suggested && !existing ? "bg-lime-500 text-navy-800" : "bg-surface"}`}>
+    <div className={`tile flex h-full flex-col rounded-(--radius-card) p-5 ${suggested && !existing ? "bg-lime-500 text-navy-800" : "bg-surface"}`}>
       <div className="flex items-center justify-between gap-3">
         <p className={`text-sm font-medium ${suggested && !existing ? "" : "text-muted"}`}>{dialog.day}</p>
         {existing ? (

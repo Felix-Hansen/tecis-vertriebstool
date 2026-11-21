@@ -49,6 +49,15 @@ Laptop-Bildschirm passt (getestet bis 1536×730). Die Startseite zeigt die Kette
 Termine → diese Woche samt Rechenweg ("Warum?"). Lange Inhalte gehören in Reiter (`Tabs`), Formulare in
 Dialoge (`Modal`). Keine Zoom-/Glas-Effekte über Fotos (führte zu Flackern).
 
+## Bewegung und Struktur
+
+- Kacheln fliegen beim Öffnen gestaffelt ein (`animate-rise`, `animate-fly-left/right`, Füllmodus
+  `backwards`) und reagieren auf den Mauszeiger (Klasse `tile`, wächst über die Eigenschaft `scale`).
+  `Card` bekommt `tile` automatisch; Tabellen-Karten (`p-0`) bleiben ruhig.
+- „Mein Weg → Struktur & Marge": Ist- und Soll-Organigramm für die nächste Position
+  (`src/lib/structure.ts`, `karriere/structure.tsx`), verknüpft mit dem Rechner „Was ändert die Position?"
+  (eigenes Geschäft + Marge = Differenz zum Satz der direkten Linie). Annahmen für neue Partner sind einstellbar.
+
 ## Startseite und Zielbilder
 
 - Ganz oben stehen das Ziel als großes Foto und daneben die **Terminlage** (Ziel/Ist an Terminen für diese

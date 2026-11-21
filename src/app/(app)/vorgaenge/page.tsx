@@ -135,7 +135,7 @@ export default async function VorgaengePage({ searchParams }: { searchParams: Pr
                     const volume = Number(column.key === "geplant" ? d.planned_volume : column.key === "gemeldet" ? d.reported_volume : d.submitted_volume);
                     return (
                       <Reveal key={d.id} as="li" delay={Math.min(i, 6) * 50}>
-                        <div className="rounded-3xl bg-surface p-5">
+                        <div className="tile rounded-3xl bg-surface p-5">
                           <div className="flex items-start gap-2">
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-semibold text-navy-800">{title(d)}</p>

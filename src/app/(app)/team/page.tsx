@@ -59,6 +59,11 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
           eyebrow="Gemeinsam wachsen"
           title="Team"
           lead={`${partners.length} ${partners.length === 1 ? "Partner" : "Partnerinnen und Partner"} im ${monthLabel(month)}. Du siehst, wo sie stehen – die Pläne gehören ihnen.`}
+          actions={
+            <LinkButton href="/karriere?ansicht=beispiel" variant="secondary">
+              Ist- und Soll-Struktur
+            </LinkButton>
+          }
         />
 
         {/* Bereichsauswahl */}

@@ -11,7 +11,7 @@ export function Card({
   children,
   className,
   tone = "surface",
-  hover = false,
+  hover,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -26,7 +26,7 @@ export function Card({
         tone === "navy" && "bg-navy-800 text-white",
         tone === "sand" && "bg-sand-200 text-navy-800",
         tone === "lime" && "bg-lime-500 text-navy-800",
-        hover && "card-hover",
+        (hover ?? !className?.includes("p-0")) && "tile",
         className,
       )}
     >

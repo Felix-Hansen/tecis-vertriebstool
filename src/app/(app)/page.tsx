@@ -37,7 +37,9 @@ function Step({
   tone,
   status,
   href,
+  index,
 }: {
+  index: number;
   label: string;
   value: React.ReactNode;
   sub: string;
@@ -48,8 +50,8 @@ function Step({
   href: string;
 }) {
   return (
-    <li className="relative min-w-0">
-      <Link href={href} className="group block rounded-2xl bg-sand-100 px-4 py-3.5 transition-colors duration-300 hover:bg-sand-200">
+    <li className="relative min-w-0 animate-rise" style={{ animationDelay: `${350 + index * 110}ms` }}>
+      <Link href={href} className="tile tile-sm group block rounded-2xl bg-sand-100 px-4 py-3.5 hover:bg-white">
         <p className="truncate text-xs font-semibold text-sky-500">{label}</p>
         <p className="tabular mt-1 text-[1.7rem] leading-none font-semibold tracking-tight text-navy-800">{value}</p>
         <p className="mt-1 truncate text-[13px] text-muted">
@@ -133,7 +135,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="lg:flex lg:min-h-[min(calc(100dvh-6.75rem),44rem)] lg:flex-col">
-      <header className="mb-3 flex animate-rise items-center justify-between gap-4">
+      <header className="mb-3 flex animate-fade items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-2xl text-navy-800 sm:text-3xl">
             {greeting()}, {firstName(profile.full_name)}.{" "}
@@ -157,7 +159,7 @@ export default async function DashboardPage() {
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Das große Ziel als Bild */}
-        <section className="relative flex min-h-[24rem] animate-rise flex-col overflow-hidden rounded-[2rem] bg-navy-800 text-white">
+        <section className="tile tile-lg relative flex min-h-[24rem] animate-fly-left flex-col overflow-hidden rounded-[2rem] bg-navy-800 text-white">
           {star?.image_src ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={star.image_src} alt="" className="absolute inset-0 size-full object-cover" />
@@ -215,9 +217,10 @@ export default async function DashboardPage() {
 
         <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-rows-[auto_minmax(0,1fr)]">
           {/* Die Kette: großes Ziel → Monat → Termine, mit Rechenweg */}
-          <section className="animate-rise rounded-(--radius-card) bg-surface p-4 max-lg:order-2 [animation-delay:90ms]">
+          <section className="tile animate-rise rounded-(--radius-card) bg-surface p-4 max-lg:order-2 [animation-delay:150ms]">
             <ol className="grid gap-2 sm:grid-cols-3 sm:gap-3">
               <Step
+                index={0}
                 label={bigTarget ? `Großes Ziel · ${bigTarget.name}` : "Großes Ziel"}
                 value={bigTarget && bigNeed ? <CountUp value={Math.round(clamp01(bigRatio) * 100)} suffix=" %" /> : "–"}
                 sub={bigTarget && bigNeed ? `${compact(bigHas)} von ${compact(bigNeed)}` : "Lege fest, wohin dein Weg führt"}
@@ -226,6 +229,7 @@ export default async function DashboardPage() {
                 href="/karriere"
               />
               <Step
+                index={1}
                 label={`${monthName} · gemeldet`}
                 value={figures.target > 0 ? <CountUp value={figures.reported} /> : "–"}
                 sub={figures.target > 0 ? `von ${num(figures.target)}` : "Noch kein Monatsziel"}
@@ -236,6 +240,7 @@ export default async function DashboardPage() {
                 href="/planung"
               />
               <Step
+                index={2}
                 label={`${monthName} · Termine`}
                 value={current.monthTarget ? <CountUp value={monthAppointments} /> : "–"}
                 sub={current.monthTarget ? `von ${current.monthTarget} stehen` : "Noch kein Terminziel"}
@@ -266,12 +271,12 @@ export default async function DashboardPage() {
 
           <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
             {/* Diese Woche: Terminlage */}
-            <div className="animate-rise [animation-delay:180ms]">
+            <div className="tile animate-rise rounded-(--radius-card) [animation-delay:300ms]">
               <TerminlagePanel data={terminlage} goalTitle={star?.title ?? null} />
             </div>
 
             {/* Als Nächstes */}
-            <section className="flex animate-rise flex-col rounded-(--radius-card) bg-surface p-4 sm:p-5 [animation-delay:270ms]">
+            <section className="tile flex animate-fly-right flex-col rounded-(--radius-card) bg-surface p-4 sm:p-5 [animation-delay:450ms]">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-display text-xl text-navy-800">Als Nächstes</h2>
                 <Link href="/aufgaben" className="flex items-center gap-0.5 text-sm whitespace-nowrap text-sky-500 hover:underline">

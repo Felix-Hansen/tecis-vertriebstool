@@ -21,7 +21,7 @@ export default async function MehrPage() {
       <ul className="space-y-3">
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="flex items-center gap-4 rounded-3xl bg-surface p-5 transition-transform duration-300 active:scale-[0.98]">
+            <Link href={link.href} className="tile flex items-center gap-4 rounded-3xl bg-surface p-5">
               <span className="flex size-11 items-center justify-center rounded-full bg-sand-100 text-navy-800">
                 <link.icon className="size-5" />
               </span>

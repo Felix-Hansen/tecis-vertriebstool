@@ -4,7 +4,6 @@ import { CountUp, Reveal } from "@/components/motion";
 import { Badge, Card, Field, Input, LinkButton, PageHeader, Progress, Ring, SectionTitle, Select, Tabs } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import {
-  commissionExample,
   evaluate,
   levelMap,
   nextStep,
@@ -18,7 +17,9 @@ import { addMonths, formatDate, monthLabel, monthsBetween, monthStart, todayISO 
 import { compact, eur, num, pct, promille } from "@/lib/format";
 import { funnelSteps, planBackward, resolveFunnel } from "@/lib/funnel";
 import { saveCareerPlan } from "./actions";
+import type { StructArea } from "@/lib/structure";
 import { CareerMap } from "./career-map";
+import { StructurePlanner } from "./structure";
 
 export const metadata = { title: "Mein Weg" };
 
@@ -70,8 +71,30 @@ export default async function KarrierePage({ searchParams }: { searchParams: Pro
     const rate = Number((direct.career_level_id ? byId.get(direct.career_level_id)?.provision_rate : 0) ?? 0);
     return { volume: (area?.volume ?? 0) / monthsInWindow, rate };
   });
-  const nowExample = current ? commissionExample({ rate: Number(current.provision_rate), ownMonthlyVolume: ownAvg, lines }) : null;
-  const nextExample = step ? commissionExample({ rate: Number(step.provision_rate), ownMonthlyVolume: ownAvg, lines }) : null;
+  // Organigramm: eigenes Geschäft + jede direkte Linie mit ihrem Provisionssatz
+  const directs = new Map((team.tree.get(userId) ?? []).map((d) => [d.id, d]));
+  const structAreas: StructArea[] = (ev?.areas ?? []).map((a) => {
+    const direct = directs.get(a.key);
+    const directLevel = direct?.career_level_id ? byId.get(direct.career_level_id) : undefined;
+    return {
+      key: a.key,
+      label: a.label,
+      own: a.kind === "own",
+      rate: Number(directLevel?.provision_rate ?? 0),
+      levelName: directLevel?.name ?? null,
+      volume: a.volume,
+      counted: a.counted,
+    };
+  });
+  // Annahme für neue Partner: durchschnittliches Monatsvolumen je Person im heutigen Team
+  const teamLineMonthly = lines.reduce((s, l) => s + l.volume, 0);
+  const perHead = team.downline.length ? teamLineMonthly / team.downline.length : 40000;
+  const defaultPartnerMonthly = Math.min(80000, Math.max(20000, Math.round(perHead / 5000) * 5000));
+  // Einstiegsstufen für neue Partner (alles unterhalb der Zielposition, ohne Profiberater)
+  const partnerLevels = levels
+    .filter((l) => l.is_active && l.track !== "profi" && step && Number(l.provision_rate) < Number(step.provision_rate))
+    .slice(0, 4)
+    .map((l) => ({ name: l.name, rate: Number(l.provision_rate) }));
   const income = plan?.target_monthly_income ? Number(plan.target_monthly_income) : null;
   const incomeLevel = target ?? step;
   const volumeForIncome = income && incomeLevel ? (income / Number(incomeLevel.provision_rate)) * 1000 : null;
@@ -144,7 +167,7 @@ export default async function KarrierePage({ searchParams }: { searchParams: Pro
             { key: "weg", label: "Mein Weg", href: "/karriere" },
             { key: "stufe", label: "Nächste Stufe", href: "/karriere?ansicht=stufe" },
             { key: "monat", label: "Mein Monat", href: "/karriere?ansicht=monat" },
-            { key: "beispiel", label: "Rechenbeispiel", href: "/karriere?ansicht=beispiel" },
+            { key: "beispiel", label: "Struktur & Marge", href: "/karriere?ansicht=beispiel" },
           ]}
         />
 
@@ -399,56 +422,31 @@ export default async function KarrierePage({ searchParams }: { searchParams: Pro
         </section>
       )}
 
-      {/* Rechenbeispiel */}
-      {view === "beispiel" && current && step && nowExample && nextExample && (
-        <section>
-          <Reveal>
-            <SectionTitle hint="Auf Basis deines Volumens der letzten Monate. Ein Rechenbeispiel, keine Zusage.">
-              Was verändert die nächste Stufe?
-            </SectionTitle>
-          </Reveal>
-          <div className="grid gap-4 md:grid-cols-2">
-            {[
-              { label: `Heute als ${current.name}`, level: current, ex: nowExample, tone: "surface" as const },
-              { label: `Als ${step.name}`, level: step, ex: nextExample, tone: "navy" as const },
-            ].map((item, i) => (
-              <Reveal key={item.label} delay={i * 90}>
-                <Card tone={item.tone} className="h-full">
-                  <p className={item.tone === "navy" ? "text-sm text-white/70" : "text-sm text-muted"}>{item.label}</p>
-                  <p className="tabular mt-2 text-5xl font-semibold tracking-tight">
-                    <CountUp value={item.ex.total} prefix="≈ " suffix=" €" />
-                  </p>
-                  <dl className={`mt-5 space-y-2 text-[15px] ${item.tone === "navy" ? "text-white/70" : "text-muted"}`}>
-                    <div className="flex justify-between gap-4">
-                      <dt>Eigenes Volumen {num(ownAvg)} × {promille(item.level.provision_rate)}</dt>
-                      <dd className="tabular">{eur(item.ex.own)}</dd>
-                    </div>
-                    {lines.length > 0 && (
-                      <div className="flex justify-between gap-4">
-                        <dt>Differenzprovision aus dem Team</dt>
-                        <dd className="tabular">{eur(item.ex.difference)}</dd>
-                      </div>
-                    )}
-                  </dl>
-                </Card>
-              </Reveal>
-            ))}
-          </div>
+      {/* Struktur & Marge: Ist- und Soll-Organigramm, verknüpft mit dem Rechner */}
+      {view === "beispiel" && current && step && ev && (
+        <>
+          <StructurePlanner
+            areas={structAreas}
+            current={{ name: current.name, rate: Number(current.provision_rate) }}
+            target={{
+              name: step.name,
+              rate: Number(step.provision_rate),
+              reqTeam: ev.reqTeam,
+              reqOwn: ev.reqOwn,
+              caps: step.area_caps ?? [],
+            }}
+            months={monthsInWindow}
+            defaultPartnerMonthly={defaultPartnerMonthly}
+            defaultPartnerRate={partnerLevels[Math.min(1, partnerLevels.length - 1)]?.rate ?? 10}
+            partnerLevels={partnerLevels}
+          />
           {volumeForIncome && incomeLevel && income && (
-            <Reveal>
-              <p className="mt-5 text-[15px] leading-relaxed text-muted">
-                Dein Wunsch von {eur(income)} im Monat entspräche als {incomeLevel.name} allein aus eigenem Geschäft etwa{" "}
-                <span className="tabular font-medium text-ink">{num(volumeForIncome)}</span> Netto-Volumen pro Monat.
-              </p>
-            </Reveal>
+            <p className="text-sm leading-relaxed text-muted">
+              Dein Wunsch von {eur(income)} im Monat entspräche als {incomeLevel.name} allein aus eigenem Geschäft etwa{" "}
+              <span className="tabular font-medium text-ink">{num(volumeForIncome)}</span> Netto-Volumen pro Monat.
+            </p>
           )}
-          <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-faint">
-            <Info className="mt-0.5 size-4 shrink-0" />
-            Unverbindliche Beispielrechnung pro Monat vor Provisionshaftungseinbehalt, Stornierungen und Steuern. Maßgeblich
-            sind allein der Vertriebspartnervertrag und die tatsächliche Abrechnung. Vergangene Ergebnisse sind keine Garantie
-            für künftige Einkommen.
-          </p>
-        </section>
+        </>
       )}
     </div>
   );
