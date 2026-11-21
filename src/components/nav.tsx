@@ -10,7 +10,7 @@ import {
   Layers,
   LogOut,
   Menu,
-  Sparkles,
+  Star,
 } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 import { Avatar } from "@/components/ui";
@@ -43,7 +43,7 @@ export function TopNav({ ctx, signOut }: { ctx: NavContext; signOut: () => Promi
   const pathname = usePathname();
   return (
     <header className="sticky top-0 z-30 border-b border-black/5 bg-white/75 backdrop-blur-2xl backdrop-saturate-150">
-      <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-6 px-5 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-5 sm:px-6">
         <Link href="/" aria-label="Startseite" className="shrink-0">
           <Wordmark />
         </Link>
@@ -57,7 +57,7 @@ export function TopNav({ ctx, signOut }: { ctx: NavContext; signOut: () => Promi
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "relative rounded-full px-3 py-1.5 text-[13px] transition-colors duration-300",
+                  "relative rounded-full px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors duration-300",
                   active ? "font-semibold text-navy-800" : "text-ink/70 hover:text-ink",
                 )}
               >
@@ -74,13 +74,23 @@ export function TopNav({ ctx, signOut }: { ctx: NavContext; signOut: () => Promi
         </nav>
 
         <div className="ml-auto flex items-center gap-1 lg:ml-0">
+          {ctx.northStar && pathname !== "/" && (
+            <Link
+              href="/vision"
+              title={`Mein Warum: ${ctx.northStar}`}
+              className="mr-1 hidden max-w-44 shrink items-center gap-1.5 rounded-full bg-navy-800 px-3 py-1.5 text-xs text-white min-[1300px]:flex"
+            >
+              <Star className="size-3 shrink-0 fill-lime-500 text-lime-500" />
+              <span className="truncate">{ctx.northStar}</span>
+            </Link>
+          )}
           <Link
             href="/profil"
             title="Profil und Einstellungen"
             className="flex items-center gap-2.5 rounded-full py-1 pr-1 pl-1 transition-colors hover:bg-black/5 sm:pr-3"
           >
             <Avatar name={ctx.name} size="sm" />
-            <span className="hidden text-left leading-tight sm:block">
+            <span className="hidden text-left leading-tight whitespace-nowrap sm:block">
               <span className="block text-[13px] font-medium text-ink">{ctx.name}</span>
               <span className="block text-[11px] text-muted">{ctx.levelName}</span>
             </span>
@@ -97,17 +107,6 @@ export function TopNav({ ctx, signOut }: { ctx: NavContext; signOut: () => Promi
           </form>
         </div>
       </div>
-      {ctx.northStar && pathname !== "/" && !pathname.startsWith("/vision") && (
-        <Link
-          href="/vision"
-          className="flex items-center justify-center gap-2 border-t border-black/5 bg-navy-800 px-5 py-2 text-xs text-white"
-        >
-          <Sparkles className="size-3.5 shrink-0 text-lime-500" />
-          <span className="truncate">
-            <span className="text-white/60">Mein Warum:</span> {ctx.northStar}
-          </span>
-        </Link>
-      )}
     </header>
   );
 }

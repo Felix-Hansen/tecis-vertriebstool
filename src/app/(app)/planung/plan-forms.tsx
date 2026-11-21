@@ -165,7 +165,7 @@ export function ActivityCounters({
         const actual = optimistic[row.id] ?? row.actual;
         const reached = row.target > 0 && actual >= row.target;
         return (
-          <li key={row.id} className="flex items-center gap-4 py-4">
+          <li key={row.id} className="flex items-center gap-4 py-2.5">
             <div className="min-w-0 flex-1">
               <div className="mb-2 flex items-baseline justify-between gap-3">
                 <span className="truncate text-[15px] font-medium text-ink">{row.name}</span>
@@ -183,7 +183,7 @@ export function ActivityCounters({
                   onClick={() => change(row.id, -1)}
                   disabled={actual === 0}
                   aria-label={`${row.name}: eins weniger`}
-                  className="flex size-10 items-center justify-center rounded-full bg-sand-200 text-ink transition-all duration-200 hover:bg-sand-300 active:scale-90 disabled:opacity-30"
+                  className="flex size-9 items-center justify-center rounded-full bg-sand-200 text-ink transition-all duration-200 hover:bg-sand-300 active:scale-90 disabled:opacity-30"
                 >
                   <Minus className="size-4" />
                 </button>
@@ -191,7 +191,7 @@ export function ActivityCounters({
                   type="button"
                   onClick={() => change(row.id, 1)}
                   aria-label={`${row.name}: eins mehr`}
-                  className="flex size-10 items-center justify-center rounded-full bg-sky-500 text-white transition-all duration-200 hover:bg-[#0aaaf0] active:scale-90"
+                  className="flex size-9 items-center justify-center rounded-full bg-sky-500 text-white transition-all duration-200 hover:bg-[#0aaaf0] active:scale-90"
                 >
                   <Plus className="size-4" />
                 </button>

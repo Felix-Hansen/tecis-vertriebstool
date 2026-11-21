@@ -42,6 +42,13 @@ Konzept, Entscheidungen, Vereinfachungen und Roadmap stehen in `docs/KONZEPT.md`
   `npx supabase gen types typescript --local > src/lib/supabase/database.types.ts`.
 - Neue Enum-Werte brauchen eine eigene Migration vor ihrer ersten Verwendung.
 
+## Dashboard statt Scrollseite
+
+Wunsch der Auftraggeber: Jede Seite ist eine Übersicht, die möglichst ohne Scrollen auf einen
+Laptop-Bildschirm passt (getestet bis 1536×730). Die Startseite zeigt die Kette großes Ziel → Monat →
+Termine → diese Woche samt Rechenweg ("Warum?"). Lange Inhalte gehören in Reiter (`Tabs`), Formulare in
+Dialoge (`Modal`). Keine Zoom-/Glas-Effekte über Fotos (führte zu Flackern).
+
 ## Startseite und Zielbilder
 
 - Ganz oben stehen das Ziel als großes Foto und daneben die **Terminlage** (Ziel/Ist an Terminen für diese

@@ -7,7 +7,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-dvh bg-paper">
       <TopNav ctx={ctx} signOut={signOut} />
-      <main className="px-5 pt-10 pb-28 sm:px-6 sm:pt-14 lg:pt-20 lg:pb-24">
+      <main className="px-5 pt-5 pb-28 sm:px-6 lg:pt-6 lg:pb-6">
         <div className="mx-auto max-w-[1120px]">{children}</div>
       </main>
       <MobileBar ctx={ctx} />

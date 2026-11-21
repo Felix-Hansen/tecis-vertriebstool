@@ -21,7 +21,7 @@ export function Card({
   return (
     <div
       className={clsx(
-        "rounded-(--radius-card) p-6 sm:p-8",
+        "rounded-(--radius-card) p-5 sm:p-6",
         tone === "surface" && "bg-surface",
         tone === "navy" && "bg-navy-800 text-white",
         tone === "sand" && "bg-sand-200 text-navy-800",
@@ -47,11 +47,11 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="mb-10 flex animate-rise flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-4 flex animate-rise flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl">
-        {eyebrow && <p className="mb-3 text-base font-semibold text-sky-500">{eyebrow}</p>}
-        <h1 className="font-display text-5xl leading-[1.04] text-navy-800 sm:text-6xl lg:text-7xl">{title}</h1>
-        {lead && <p className="mt-4 text-lg leading-snug font-medium text-muted sm:text-xl">{lead}</p>}
+        {eyebrow && <p className="mb-1 text-[13px] font-semibold text-sky-500">{eyebrow}</p>}
+        <h1 className="font-display text-3xl leading-[1.05] text-navy-800 sm:text-4xl">{title}</h1>
+        {lead && <p className="mt-1.5 text-[15px] leading-snug font-medium text-muted">{lead}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -68,10 +68,10 @@ export function SectionTitle({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
+    <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        <h2 className="font-display text-2xl text-navy-800 sm:text-3xl">{children}</h2>
-        {hint && <p className="mt-1.5 text-[15px] text-muted">{hint}</p>}
+        <h2 className="font-display text-xl text-navy-800 sm:text-2xl">{children}</h2>
+        {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
       </div>
       {action}
     </div>
@@ -409,7 +409,7 @@ export function Tabs({
   active: string;
 }) {
   return (
-    <nav className="mb-8 inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-sand-200 p-1 text-sm [scrollbar-width:none]" aria-label="Ansicht">
+    <nav className="mb-5 inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-sand-200 p-1 text-sm [scrollbar-width:none]" aria-label="Ansicht">
       {items.map((item) => (
         <Link
           key={item.key}

@@ -129,7 +129,7 @@ export default async function VisionPage() {
       )}
 
       {others.length > 0 && (
-        <section className="mt-20">
+        <section className="mt-8">
           <h2 className="mb-6 font-display text-3xl text-navy-800 sm:text-4xl">{star ? "Weitere Ziele" : "Meine Ziele"}</h2>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {others.map((goal, i) => (

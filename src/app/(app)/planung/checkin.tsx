@@ -66,7 +66,7 @@ export function CheckinCard({
   const measures = Array.isArray(answers.massnahmen) ? answers.massnahmen : [];
 
   return (
-    <div className={`flex h-full flex-col rounded-(--radius-card) p-6 sm:p-7 ${suggested && !existing ? "bg-lime-500 text-navy-800" : "bg-surface"}`}>
+    <div className={`flex h-full flex-col rounded-(--radius-card) p-5 ${suggested && !existing ? "bg-lime-500 text-navy-800" : "bg-surface"}`}>
       <div className="flex items-center justify-between gap-3">
         <p className={`text-sm font-medium ${suggested && !existing ? "" : "text-muted"}`}>{dialog.day}</p>
         {existing ? (
@@ -77,41 +77,16 @@ export function CheckinCard({
           <Badge tone="navy">jetzt dran</Badge>
         ) : null}
       </div>
-      <p className="mt-2 font-display text-2xl text-navy-800">{dialog.title}</p>
+      <p className="mt-0.5 font-display text-xl text-navy-800">{dialog.title}</p>
 
-      {existing ? (
-        <dl className="mt-4 space-y-3 text-sm">
-          {dialog.questions
-            .filter((q) => typeof answers[q.key] === "string")
-            .map((q) => (
-              <div key={q.key}>
-                <dt className="text-muted">{q.label}</dt>
-                <dd className="mt-0.5 leading-relaxed text-ink">{answers[q.key] as string}</dd>
-              </div>
-            ))}
-          {measures.length > 0 && (
-            <div>
-              <dt className="text-muted">Meine Maßnahmen</dt>
-              <dd className="mt-1">
-                <ul className="space-y-1">
-                  {measures.map((m) => (
-                    <li key={m} className="flex items-start gap-2 text-ink">
-                      <Check className="mt-0.5 size-4 shrink-0 text-good" /> {m}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          )}
-        </dl>
-      ) : (
-        <p className={`mt-3 text-[15px] leading-relaxed ${suggested ? "" : "text-muted"}`}>
-          {observation ?? dialog.questions[0]!.label}
-        </p>
-      )}
+      <p className={`mt-1.5 line-clamp-2 text-sm leading-relaxed ${suggested && !existing ? "" : "text-muted"}`}>
+        {existing
+          ? (Object.values(answers).find((v) => typeof v === "string") as string | undefined) ?? (measures[0] ? `Maßnahme: ${measures[0]}` : "Festgehalten.")
+          : (observation ?? dialog.questions[0]!.label)}
+      </p>
 
       {!readOnly && (
-        <div className="mt-auto pt-6">
+        <div className="mt-auto pt-3">
           <Modal
             trigger={
               <>

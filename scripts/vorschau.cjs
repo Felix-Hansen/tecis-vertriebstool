@@ -19,7 +19,7 @@ const ROLES = [
   { key: "beraterin", label: "Beraterin (Lena)", email: "beraterin@kompass.example" },
   { key: "fuehrung", label: "Führungskraft (Katharina)", email: "leitung@kompass.example" },
 ];
-const MAX_PAGES = 34;
+const MAX_PAGES = 40;
 const skip = (href) => /[?&](m|w|vorschlag)=/.test(href) || href.startsWith("/login") || href.startsWith("/kein-zugang");
 
 async function dataUri(page, url, mime) {
@@ -42,7 +42,8 @@ async function dataUri(page, url, mime) {
 
     const queue = ["/"];
     const seen = new Set(queue);
-    while (queue.length && seen.size <= MAX_PAGES) {
+    let captured = 0;
+    while (queue.length && captured < MAX_PAGES) {
       const route = queue.shift();
       const res = await page.goto(BASE + route, { waitUntil: "networkidle" });
       if (!res || res.status() !== 200) continue;
@@ -82,8 +83,9 @@ async function dataUri(page, url, mime) {
         return { html: body.innerHTML, links };
       });
       templates.push({ key: `${role.key}|${route}`, html });
+      captured++;
       for (const href of links) {
-        if (!seen.has(href) && !skip(href) && seen.size <= MAX_PAGES) {
+        if (!seen.has(href) && !skip(href)) {
           seen.add(href);
           queue.push(href);
         }

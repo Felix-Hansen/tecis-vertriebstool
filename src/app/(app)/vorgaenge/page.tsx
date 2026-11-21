@@ -296,7 +296,7 @@ async function Abrechnung({
   const current = rows.at(-1)!;
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-6">
       <div className="grid gap-4 lg:grid-cols-[1fr_1.5fr]">
         <Reveal>
           <Card tone="navy" className="h-full">

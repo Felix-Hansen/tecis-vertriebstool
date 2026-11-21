@@ -52,7 +52,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ id:
   const checkins = checkinsRes.data ?? [];
 
   return (
-    <div className="space-y-14 lg:space-y-20">
+    <div className="space-y-6">
       <div>
         <Link href="/team" className="mb-8 inline-flex items-center gap-1 text-[15px] text-sky-500 hover:underline">
           <ChevronLeft className="size-4" /> Team

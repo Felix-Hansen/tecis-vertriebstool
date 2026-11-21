@@ -157,9 +157,9 @@ export function TerminlagePanel({ data, goalTitle }: { data: Terminlage; goalTit
   else if (ratio >= 0.75 || missing <= 1) state = "fast";
 
   return (
-    <div className="rounded-[1.75rem] bg-navy-950/35 p-6 text-white ring-1 ring-white/20 backdrop-blur-2xl backdrop-saturate-150 sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-semibold whitespace-nowrap">Terminlage</p>
+    <div className="flex h-full flex-col rounded-(--radius-card) bg-navy-800 p-5 text-white">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-display text-xl whitespace-nowrap">Terminlage</p>
         <div className="flex rounded-full bg-black/20 p-0.5 text-xs font-medium" role="tablist" aria-label="Woche">
           {data.weeks.map((w, i) => (
             <button
@@ -171,20 +171,19 @@ export function TerminlagePanel({ data, goalTitle }: { data: Terminlage; goalTit
                 setIndex(i as 0 | 1);
                 setEditTarget(false);
               }}
-              className={clsx("rounded-full px-3 py-1.5 whitespace-nowrap transition-all duration-300", index === i ? "bg-white text-navy-800" : "text-white/75 hover:text-white")}
+              className={clsx("rounded-full px-2.5 py-1.5 whitespace-nowrap transition-all duration-300", index === i ? "bg-white text-navy-800" : "text-white/75 hover:text-white")}
             >
-              {w.label}
+              {i === 0 ? "Diese Woche" : "Kommende"}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-5 flex items-end justify-between gap-4">
+      <div className="mt-3 flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-white/65">Termine stehen · KW {week.kw}</p>
-          <p className="tabular mt-1 flex items-baseline gap-2">
-            <span className="text-6xl leading-none font-semibold tracking-tight">{ist === null ? "–" : value}</span>
-            {target ? <span className="text-xl font-medium text-white/65">von {target}</span> : null}
+          <p className="tabular flex items-baseline gap-2">
+            <span className="text-5xl leading-none font-semibold tracking-tight">{ist === null ? "–" : value}</span>
+            {target ? <span className="text-lg font-medium text-white/65">von {target} Terminen</span> : <span className="text-lg font-medium text-white/65">Termine</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -193,7 +192,7 @@ export function TerminlagePanel({ data, goalTitle }: { data: Terminlage; goalTit
             onClick={() => change(value - 1)}
             disabled={value === 0}
             aria-label="Ein Termin weniger"
-            className="flex size-12 items-center justify-center rounded-full bg-white/15 transition-all duration-200 hover:bg-white/25 active:scale-90 disabled:opacity-30"
+            className="flex size-11 items-center justify-center rounded-full bg-white/15 transition-all duration-200 hover:bg-white/25 active:scale-90 disabled:opacity-30"
           >
             <Minus className="size-5" />
           </button>
@@ -201,14 +200,14 @@ export function TerminlagePanel({ data, goalTitle }: { data: Terminlage; goalTit
             type="button"
             onClick={() => change(value + 1)}
             aria-label="Ein Termin mehr"
-            className="flex size-12 items-center justify-center rounded-full bg-lime-500 text-navy-800 transition-all duration-200 hover:bg-lime-300 active:scale-90"
+            className="flex size-11 items-center justify-center rounded-full bg-lime-500 text-navy-800 transition-all duration-200 hover:bg-lime-300 active:scale-90"
           >
             <Plus className="size-5" />
           </button>
         </div>
       </div>
 
-      <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, ratio) * 100)} aria-label="Terminlage">
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, ratio) * 100)} aria-label="Terminlage">
         <div
           className={clsx("h-full rounded-full transition-all duration-700 ease-(--ease-out-expo)", state === "laeuft" ? "bg-lime-500" : "bg-white")}
           style={{ width: `${Math.min(1, ratio) * 100}%` }}
@@ -216,7 +215,7 @@ export function TerminlagePanel({ data, goalTitle }: { data: Terminlage; goalTit
       </div>
 
       {/* Rückmeldung */}
-      <div className="mt-5 min-h-[5.5rem]">
+      <div className="mt-3 flex-1 [&_p]:text-sm">
         {state === "ziel" && (
           <p className="text-[15px] leading-relaxed text-white/85">
             Für {week.monthName} gibt es noch kein Terminziel. Lege dein Monatsziel fest – dann siehst du hier jede Woche, was nötig ist.
@@ -277,21 +276,23 @@ export function TerminlagePanel({ data, goalTitle }: { data: Terminlage; goalTit
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-white/15 pt-4 text-xs text-white/65">
+      <div className="mt-3 flex items-center justify-between gap-x-3 border-t border-white/15 pt-3 text-xs whitespace-nowrap text-white/65">
         <span>
+          KW {week.kw}
           {week.monthTarget > 0 ? (
-            <>
-              {week.monthName}: <span className="tabular font-semibold text-white">{week.monthDone - week.weekDone + (ist ?? week.weekDone)}</span> von {week.monthTarget} Terminen
-            </>
+            ` · aus deinem ${week.monthName}-Ziel`
           ) : (
-            <a href="/planung" className="underline underline-offset-2 hover:text-white">
-              Monatsziel festlegen
-            </a>
+            <>
+              {" · "}
+              <a href="/planung" className="underline underline-offset-2 hover:text-white">
+                Monatsziel festlegen
+              </a>
+            </>
           )}
         </span>
         {editTarget ? (
           <label className="flex items-center gap-2">
-            Mein Wochenziel
+            Ziel
             <input
               type="number"
               min={0}

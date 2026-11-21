@@ -122,7 +122,7 @@ export default async function AufgabenPage({ searchParams }: { searchParams: Pro
         />
       )}
 
-      <div className="space-y-12">
+      <div className="space-y-7">
         {groups.map((group) => (
           <section key={group.title}>
             <Reveal>

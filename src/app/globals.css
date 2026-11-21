@@ -62,7 +62,6 @@
   --animate-pop: pop 0.5s var(--ease-out-expo) both;
   --animate-drift: drift 18s ease-in-out infinite alternate;
   --animate-twinkle: twinkle 4s ease-in-out infinite;
-  --animate-kenburns: kenburns 28s ease-in-out infinite alternate;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(32px); }
@@ -79,10 +78,6 @@
   @keyframes drift {
     from { transform: translate3d(-3%, -2%, 0) scale(1); }
     to { transform: translate3d(4%, 3%, 0) scale(1.12); }
-  }
-  @keyframes kenburns {
-    from { transform: scale(1.02) translate3d(0, 0, 0); }
-    to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
   }
   @keyframes twinkle {
     0%, 100% { opacity: 0.55; transform: scale(1); }

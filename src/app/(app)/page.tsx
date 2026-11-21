@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, ChevronRight, MessageCircleQuestion, Plus, Sparkles, Star } from "lucide-react";
+import { ArrowRight, CalendarCheck, ChevronRight, Plus, Sparkles, Star } from "lucide-react";
 import { Modal } from "@/components/forms";
 import { GoalArt } from "@/components/goal-art";
-import { CountUp, Reveal } from "@/components/motion";
-import { Badge, Card, courseStatus, LinkButton, Progress, SectionTitle, type BadgeTone } from "@/components/ui";
+import { CountUp } from "@/components/motion";
+import { TerminlagePanel } from "@/components/terminlage-panel";
+import { courseStatus, LinkButton, Progress, type BadgeTone } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { evaluate, levelMap, nextStep, pathTo } from "@/lib/career";
-import { getConfig, getReportedVolumes, getReportedWeek, getSettledVolumes, getTeam, sumFor } from "@/lib/data";
-import { formatDate, formatDayLong, isoWeekday, monthLabel, monthProgress, monthStart, todayISO, weekStart } from "@/lib/dates";
+import { getConfig, getReportedVolumes, getSettledVolumes, getTeam, sumFor } from "@/lib/data";
+import { formatDate, formatDayLong, monthLabel, monthProgress, monthStart, todayISO } from "@/lib/dates";
 import { clamp01, compact, firstName, num } from "@/lib/format";
-import { readTargets } from "@/lib/funnel";
+import { resolveFunnel } from "@/lib/funnel";
 import { withImages } from "@/lib/goal-images";
-import { activityFor, getMonthFigures, getMonthPlans, getWeekActivity, getWeekPlans } from "@/lib/overview";
-import { TerminlagePanel } from "@/components/terminlage-panel";
+import { getMonthFigures, getMonthPlans } from "@/lib/overview";
 import { getTerminlage } from "@/lib/terminlage";
 import { ReportSaleForm } from "./vorgaenge/deal-forms";
 
@@ -25,64 +25,42 @@ function greeting() {
   return "Guten Abend";
 }
 
-/** Der Wochenrhythmus: Montag planen, Mittwoch prüfen, Freitag abschließen. */
-function rhythm(weekday: number, hasWeekPlan: boolean) {
-  if (!hasWeekPlan) return { title: "Plane deine Woche", text: "Fünf Minuten, die den Unterschied machen: Was nimmst du dir für diese Woche vor?", cta: "Woche planen" };
-  if (weekday <= 2) return { title: "Start in die Woche", text: "Stimmen deine Wochenziele noch? Wirf einen Blick auf deine Termine.", cta: "Wochenplan ansehen" };
-  if (weekday <= 4) return { title: "Zwischenstand", text: "Halbzeit. Was würde dir bis Freitag am meisten helfen?", cta: "Kurz reflektieren" };
-  return { title: "Wochenabschluss", text: "Was hat diese Woche gut funktioniert? Halte es fest, solange es frisch ist.", cta: "Woche abschließen" };
-}
+const STATUS_TEXT: Partial<Record<BadgeTone, string>> = { good: "text-good", warn: "text-warn", bad: "text-bad", sky: "text-sky-500" };
 
-/** Eine Zeile der Zielerreichung: von groß nach klein, immer gleich aufgebaut. */
-function Meter({
-  scope,
-  title,
+/** Ein Glied der Kette: großes Ziel → Monat → Termine. */
+function Step({
+  label,
+  value,
+  sub,
   ratio,
-  detail,
   marker,
-  status,
-  size,
   tone,
+  status,
   href,
 }: {
-  scope: string;
-  title: string;
+  label: string;
+  value: React.ReactNode;
+  sub: string;
   ratio: number;
-  detail: string;
   marker?: number;
-  status?: { tone: BadgeTone; label: string };
-  size: "lg" | "md" | "sm";
   tone: "navy" | "sky" | "lime";
+  status?: { tone: BadgeTone; label: string };
   href: string;
 }) {
   return (
-    <Link href={href} className="card-hover group block rounded-(--radius-card) bg-surface p-6 sm:p-9">
-      <div className="flex items-end justify-between gap-6">
-        <div className="min-w-0">
-          <p className="flex items-center gap-3 text-sm font-semibold text-sky-500">
-            {scope}
-            {status && <Badge tone={status.tone}>{status.label}</Badge>}
-          </p>
-          <p
-            className={`font-display mt-2 text-navy-800 ${size === "lg" ? "text-3xl sm:text-5xl" : size === "md" ? "text-2xl sm:text-4xl" : "text-2xl sm:text-3xl"}`}
-          >
-            {title}
-          </p>
-        </div>
-        <p
-          className={`tabular shrink-0 font-semibold tracking-tight text-navy-800 ${size === "lg" ? "text-5xl sm:text-7xl" : size === "md" ? "text-4xl sm:text-6xl" : "text-4xl sm:text-5xl"}`}
-        >
-          <CountUp value={Math.round(clamp01(ratio) * 100)} suffix=" %" />
+    <li className="relative min-w-0">
+      <Link href={href} className="group block rounded-2xl bg-sand-100 px-4 py-3.5 transition-colors duration-300 hover:bg-sand-200">
+        <p className="truncate text-xs font-semibold text-sky-500">{label}</p>
+        <p className="tabular mt-1 text-[1.7rem] leading-none font-semibold tracking-tight text-navy-800">{value}</p>
+        <p className="mt-1 truncate text-[13px] text-muted">
+          {sub}
+          {status && <span className={`font-semibold ${STATUS_TEXT[status.tone] ?? "text-muted"}`}> · {status.label}</span>}
         </p>
-      </div>
-      <div className="mt-6">
-        <Progress value={ratio} marker={marker} tone={tone} size={size === "sm" ? "md" : "lg"} label={title} />
-      </div>
-      <p className="mt-4 flex items-center justify-between gap-4 text-[15px] text-muted">
-        <span>{detail}</span>
-        <ChevronRight className="size-5 shrink-0 text-faint transition-transform duration-300 group-hover:translate-x-1 group-hover:text-sky-500" />
-      </p>
-    </Link>
+        <div className="mt-2.5">
+          <Progress value={ratio} marker={marker} tone={tone} size="sm" label={label} />
+        </div>
+      </Link>
+    </li>
   );
 }
 
@@ -90,355 +68,251 @@ export default async function DashboardPage() {
   const { supabase, userId, profile } = await getSession();
   const today = todayISO();
   const month = monthStart(today);
-  const week = weekStart(today);
 
-  const [terminlage, config, team, volumes, figures, weekPlans, weekActivity, weekReported, northStar, plan, tasks] = await Promise.all([
+  const [terminlage, config, team, volumes, figures, northStar, plan, tasks] = await Promise.all([
     getTerminlage(),
     getConfig(),
     getTeam(),
     getSettledVolumes(),
     getMonthFigures(userId, month),
-    getWeekPlans(week),
-    getWeekActivity(week),
-    getReportedWeek(week),
     supabase.from("vision_goals").select("*").eq("user_id", userId).eq("is_north_star", true).maybeSingle(),
     supabase.from("career_plans").select("*").eq("user_id", userId).maybeSingle(),
     supabase
       .from("tasks")
-      .select("id, title, due_date, priority")
+      .select("id, title, due_date")
       .eq("user_id", userId)
       .neq("status", "erledigt")
       .order("due_date", { ascending: true, nullsFirst: false })
-      .limit(4),
+      .limit(3),
   ]);
 
   const levels = config.levels;
   const byId = levelMap(levels);
-  const level = profile.career_level_id ? byId.get(profile.career_level_id) : undefined;
   const target = plan.data?.target_level_id ? byId.get(plan.data.target_level_id) : undefined;
   const path = pathTo(levels, profile.career_level_id, plan.data?.target_level_id ?? null);
   const step = nextStep(levels, profile, plan.data?.target_level_id);
   const ev = step ? evaluate({ person: profile, target: step, levels, tree: team.tree, volumes: volumes.index, today }) : null;
   const star = northStar.data ? (await withImages(supabase, [northStar.data]))[0]! : null;
 
-  // Großes Ziel: Fortschritt auf dem Weg zur Zielposition (bei mehreren Stufen anteilig)
+  // 1. Großes Ziel: Fortschritt zur Zielposition
   const stepsTotal = Math.max(1, path.length);
-  const bigRatio = ev && !ev.special ? ev.overallPct / stepsTotal : 0;
   const bigTarget = target ?? step;
+  const bigRatio = ev && !ev.special ? ev.overallPct / stepsTotal : 0;
+  const bigHas = ev && !ev.special ? (ev.reqTeam !== null ? ev.teamVolumeCounted : ev.ownVolume) : 0;
+  const bigNeed = ev && !ev.special ? (ev.reqTeam ?? ev.reqOwn ?? 0) : 0;
 
-  // Monat und Woche: erreicht ist, was gemeldet wurde
+  // 2. Monat: erreicht ist, was gemeldet wurde
   const expected = monthProgress(today);
   const monthRatio = figures.target > 0 ? figures.reported / figures.target : 0;
-  const weekPlan = weekPlans.find((w) => w.user_id === userId);
-  const weekTargets = readTargets(weekPlan?.targets);
-  const weekActuals = activityFor(weekActivity, userId);
-  const weekTargetVolume = Number(weekPlan?.target_volume ?? 0);
-  const weekVolume = weekReported.get(userId) ?? 0;
-  const weekTypes = config.activityTypes.filter((t) => t.is_active && (weekTargets[t.key] ?? 0) > 0).slice(0, 4);
-  const talksGoal = weekTypes.reduce((s, t) => s + (weekTargets[t.key] ?? 0), 0);
-  const talksDone = weekTypes.reduce((s, t) => s + Math.min(weekActuals[t.key] ?? 0, weekTargets[t.key] ?? 0), 0);
-  const weekRatio = weekTargetVolume > 0 ? weekVolume / weekTargetVolume : talksGoal ? talksDone / talksGoal : 0;
-  const weekExpected = Math.min(1, isoWeekday(today) / 5);
-  const nudge = rhythm(isoWeekday(today), Boolean(weekPlan));
+  const monthName = monthLabel(month).split(" ")[0]!;
 
-  // Team-Blick für Führungskräfte
-  const teamIds = new Set(team.members.map((m) => m.id));
+  // 3. Termine im Monat und die Rechnung dahinter
+  const week = terminlage.weeks[terminlage.defaultIndex];
+  const current = terminlage.weeks[0];
+  const funnel = resolveFunnel(config.org.default_funnel, profile.funnel);
+  const deals = figures.target > 0 ? Math.ceil(figures.target / funnel.avg_volume) : 0;
+  const weekTarget = week.ownTarget ?? week.suggested;
+  // Termine des Monats inklusive der schon stehenden Termine der kommenden Woche (falls sie zum Monat zählt)
+  const next = terminlage.weeks[1];
+  const monthAppointments = next.monthName === current.monthName ? next.monthDone : current.monthDone;
+
+  // Team (nur mit zugeordneten Partnern)
   const hasTeam = team.downline.length > 0;
+  const teamIds = new Set(team.members.map((m) => m.id));
   const teamReported = hasTeam ? sumFor(await getReportedVolumes(), teamIds, month) : 0;
   const teamTarget = hasTeam
     ? (await getMonthPlans(month)).filter((p) => teamIds.has(p.user_id)).reduce((s, p) => s + Number(p.target_volume), 0)
     : 0;
 
-  return (
-    <div className="space-y-20 lg:space-y-32">
-      <div className="space-y-10 lg:space-y-14">
-        <header className="animate-rise text-center">
-          <h1 className="font-display text-5xl leading-[1.03] text-navy-800 sm:text-7xl lg:text-[5.25rem]">
-            {greeting()}, {firstName(profile.full_name)}.
-          </h1>
-          <p className="mt-4 text-xl font-medium text-muted sm:text-2xl">{formatDayLong(today)}</p>
-        </header>
+  const why: string[] = [];
+  if (bigTarget && bigNeed) why.push(`${bigTarget.name}: ${compact(bigNeed)}`);
+  if (figures.target > 0) why.push(`${num(figures.target)} im ${monthName}`);
+  if (deals) why.push(`${deals} Abschlüsse`);
+  if (current.monthTarget) why.push(`${current.monthTarget} Termine`);
+  if (weekTarget) why.push(`${weekTarget} ${week.label === "Diese Woche" ? "diese" : "kommende"} Woche`);
 
-        {/* Mein Warum als großes Bild – und direkt daneben das Wichtigste für diese Woche: die Terminlage */}
-        <section className="relative animate-rise overflow-hidden rounded-[2rem] bg-navy-800 text-white [animation-delay:120ms]">
-          {star && (
-            <div className="absolute inset-0">
-              {star.image_src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={star.image_src} alt="" className="size-full animate-kenburns object-cover" />
-              ) : (
-                <GoalArt seed={star.motif} className="size-full opacity-60" />
-              )}
-              <div className="absolute inset-0 bg-linear-to-r from-navy-950/75 via-navy-950/30 to-transparent" />
-              <div className="absolute inset-0 bg-linear-to-t from-navy-950/55 via-transparent to-transparent" />
-              <div className="absolute inset-0 bg-navy-950/45 lg:hidden" />
-            </div>
+  return (
+    <div className="lg:flex lg:min-h-[min(calc(100dvh-6.75rem),44rem)] lg:flex-col">
+      <header className="mb-3 flex animate-rise items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl text-navy-800 sm:text-3xl">
+            {greeting()}, {firstName(profile.full_name)}.{" "}
+            <span className="text-base font-medium tracking-normal text-muted max-sm:block sm:text-xl">{formatDayLong(today)}</span>
+          </h1>
+        </div>
+        <Modal
+          trigger={
+            <>
+              <Plus className="size-4" /> <span className="max-sm:hidden">Umsatz</span> melden
+            </>
+          }
+          title="Umsatz melden"
+          description="Was du meldest, zählt sofort als erreicht. Einreichung und Abrechnung folgen später."
+          triggerClassName="shrink-0"
+          wide
+        >
+          <ReportSaleForm categories={config.productCategories} today={today} />
+        </Modal>
+      </header>
+
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* Das große Ziel als Bild */}
+        <section className="relative flex min-h-[24rem] animate-rise flex-col overflow-hidden rounded-[2rem] bg-navy-800 text-white">
+          {star?.image_src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={star.image_src} alt="" className="absolute inset-0 size-full object-cover" />
+          ) : (
+            <GoalArt seed={star?.motif ?? "standard"} className="absolute inset-0 size-full opacity-50" />
           )}
-          <div className="relative grid gap-8 p-7 sm:p-10 lg:min-h-[36rem] lg:grid-cols-[1.2fr_minmax(21rem,25rem)] lg:items-end lg:gap-12 lg:p-14">
-            <div className="flex h-full min-w-0 flex-col">
-              <p className="flex items-center gap-2 text-base font-semibold text-lime-500">
-                <Sparkles className="size-4 animate-twinkle" /> Mein Warum
-              </p>
+          <div className="absolute inset-0 bg-linear-to-t from-navy-950/90 via-navy-950/30 to-navy-950/40" />
+          <div className="relative flex flex-1 flex-col p-6 sm:p-8">
+            <p className="flex items-center gap-2 text-sm font-semibold text-lime-500">
+              <Sparkles className="size-4" /> Mein Warum
+            </p>
+            <div className="mt-auto">
               {star ? (
                 <>
-                  <h2 className="mt-4 font-display text-4xl leading-[1.04] text-balance sm:text-6xl lg:text-7xl">{star.title}</h2>
-                  {star.meaning && <p className="mt-5 max-w-lg text-lg leading-snug font-medium text-white/85 sm:mt-6 sm:text-2xl">{star.meaning}</p>}
-                  <div className="mt-auto pt-7 sm:pt-10">
-                    {bigTarget && (
-                      <Link href="/karriere" className="group inline-flex items-center gap-3 rounded-full bg-white/12 py-2 pr-4 pl-2 ring-1 ring-white/20 backdrop-blur-xl transition-colors hover:bg-white/20">
-                        <span className="flex size-9 items-center justify-center rounded-full bg-lime-500 text-navy-800">
-                          <Star className="size-4 fill-navy-800" />
-                        </span>
-                        <span className="text-left leading-tight">
-                          <span className="block text-xs text-white/70">Dein Weg dorthin</span>
-                          <span className="block font-semibold">
-                            {bigTarget.name}
-                            {plan.data?.target_date ? ` · bis ${monthLabel(plan.data.target_date)}` : ""}
-                          </span>
-                        </span>
-                        <ChevronRight className="size-4 text-white/60 transition-transform duration-300 group-hover:translate-x-1" />
-                      </Link>
-                    )}
-                    {star.image_credit && <p className="mt-4 text-[11px] text-white/45">{star.image_credit}</p>}
-                  </div>
+                  <h2 className="font-display text-4xl leading-[1.03] text-balance sm:text-5xl">{star.title}</h2>
+                  {star.meaning && <p className="mt-3 line-clamp-3 text-[17px] leading-snug font-medium text-white/85">{star.meaning}</p>}
                 </>
               ) : (
                 <>
-                  <h2 className="mt-4 font-display text-5xl leading-[1.04] sm:text-6xl">Wofür machst du das alles?</h2>
-                  <p className="mt-6 max-w-xl text-xl leading-snug font-medium text-white/75">
-                    Ein Plan trägt weiter, wenn er zu etwas führt, das dir wirklich wichtig ist. Such dir ein Bild aus,
-                    bei dem du sofort Lust bekommst.
-                  </p>
-                  <div className="mt-10">
-                    <LinkButton href="/vision" variant="accent" size="lg">
-                      Mein Ziel mit Bild festhalten <ArrowRight className="size-4" />
+                  <h2 className="font-display text-4xl leading-[1.03] sm:text-5xl">Wofür machst du das alles?</h2>
+                  <p className="mt-3 text-[17px] leading-snug font-medium text-white/85">Such dir ein Bild aus, bei dem du sofort Lust bekommst.</p>
+                  <div className="mt-5">
+                    <LinkButton href="/vision" variant="accent">
+                      Mein Ziel festhalten <ArrowRight className="size-4" />
                     </LinkButton>
                   </div>
                 </>
               )}
-            </div>
-            <div className="min-w-0">
-              <TerminlagePanel data={terminlage} goalTitle={star?.title ?? null} />
+              {bigTarget && (
+                <Link href="/karriere" className="group mt-5 block rounded-2xl bg-navy-950/55 p-4 ring-1 ring-white/15 transition-colors hover:bg-navy-950/70">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime-500 text-navy-800">
+                      <Star className="size-4 fill-navy-800" />
+                    </span>
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className="block text-xs text-white/70">Dein Weg dorthin</span>
+                      <span className="block truncate font-semibold">
+                        {bigTarget.name}
+                        {plan.data?.target_date ? ` · bis ${monthLabel(plan.data.target_date)}` : ""}
+                      </span>
+                    </span>
+                    <span className="tabular text-2xl font-semibold">
+                      <CountUp value={Math.round(clamp01(bigRatio) * 100)} suffix=" %" />
+                    </span>
+                  </div>
+                  <div className="mt-3">
+                    <Progress value={bigRatio} tone="lime" size="sm" onNavy label="Fortschritt zur Zielposition" />
+                  </div>
+                </Link>
+              )}
+              {star?.image_credit && <p className="mt-2 text-[10px] text-white/40">{star.image_credit}</p>}
             </div>
           </div>
         </section>
-      </div>
 
-      {/* Zielerreichung: vom großen Ziel bis zu dieser Woche */}
-      <section>
-        <Reveal className="mb-10 text-center lg:mb-14">
-          <h2 className="font-display text-4xl leading-[1.05] text-navy-800 sm:text-6xl">Dein Kurs.</h2>
-          <p className="mx-auto mt-4 max-w-xl text-xl font-medium text-muted sm:text-2xl">
-            Vom großen Ziel bis zu dieser Woche. Erreicht ist, was du gemeldet hast.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <Modal
-              trigger={
-                <>
-                  <Plus className="size-4" /> Umsatz melden
-                </>
-              }
-              title="Umsatz melden"
-              description="Was du meldest, zählt sofort als erreicht. Einreichung und Abrechnung folgen später."
-              size="lg"
-              wide
-            >
-              <ReportSaleForm categories={config.productCategories} today={today} />
-            </Modal>
-          </div>
-        </Reveal>
-
-        <div className="space-y-4">
-          <Reveal>
-            {bigTarget && ev && !ev.special ? (
-              <Meter
-                scope={plan.data?.target_date ? `Großes Ziel · bis ${monthLabel(plan.data.target_date)}` : "Großes Ziel"}
-                title={bigTarget.name}
+        <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-rows-[auto_minmax(0,1fr)]">
+          {/* Die Kette: großes Ziel → Monat → Termine, mit Rechenweg */}
+          <section className="animate-rise rounded-(--radius-card) bg-surface p-4 max-lg:order-2 [animation-delay:90ms]">
+            <ol className="grid gap-2 sm:grid-cols-3 sm:gap-3">
+              <Step
+                label={bigTarget ? `Großes Ziel · ${bigTarget.name}` : "Großes Ziel"}
+                value={bigTarget && bigNeed ? <CountUp value={Math.round(clamp01(bigRatio) * 100)} suffix=" %" /> : "–"}
+                sub={bigTarget && bigNeed ? `${compact(bigHas)} von ${compact(bigNeed)}` : "Lege fest, wohin dein Weg führt"}
                 ratio={bigRatio}
-                detail={
-                  ev.reqTeam !== null
-                    ? `${compact(ev.teamVolumeCounted)} von ${compact(ev.reqTeam)} Teamvolumen für ${ev.target.name}${stepsTotal > 1 ? ` · Stufe 1 von ${stepsTotal}` : ""}`
-                    : `${compact(ev.ownVolume)} von ${compact(ev.reqOwn ?? 0)} Eigenvolumen für ${ev.target.name}${stepsTotal > 1 ? ` · Stufe 1 von ${stepsTotal}` : ""}`
-                }
-                size="lg"
                 tone="navy"
                 href="/karriere"
               />
+              <Step
+                label={`${monthName} · gemeldet`}
+                value={figures.target > 0 ? <CountUp value={figures.reported} /> : "–"}
+                sub={figures.target > 0 ? `von ${num(figures.target)}` : "Noch kein Monatsziel"}
+                ratio={monthRatio}
+                marker={figures.target > 0 ? expected : undefined}
+                status={figures.target > 0 ? courseStatus(monthRatio, expected) : undefined}
+                tone="sky"
+                href="/planung"
+              />
+              <Step
+                label={`${monthName} · Termine`}
+                value={current.monthTarget ? <CountUp value={monthAppointments} /> : "–"}
+                sub={current.monthTarget ? `von ${current.monthTarget} stehen` : "Noch kein Terminziel"}
+                ratio={current.monthTarget ? monthAppointments / current.monthTarget : 0}
+                tone="lime"
+                href="/planung?ansicht=woche"
+              />
+            </ol>
+            {why.length >= 3 ? (
+              <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-[13px] text-muted">
+                <span className="font-semibold text-navy-800">Warum?</span>
+                {why.map((part, i) => (
+                  <span key={part} className="flex items-center gap-1.5">
+                    {i > 0 && <ChevronRight className="size-3.5 text-faint" />}
+                    <span className={i === why.length - 1 ? "font-semibold text-navy-800" : ""}>{part}</span>
+                  </span>
+                ))}
+              </p>
             ) : (
-              <Link href="/karriere" className="card-hover block rounded-(--radius-card) bg-surface p-6 sm:p-9">
-                <p className="text-sm font-semibold text-sky-500">Großes Ziel</p>
-                <p className="font-display mt-2 text-3xl text-navy-800 sm:text-5xl">Wohin soll dein Weg führen?</p>
-                <p className="mt-3 flex items-center gap-1 text-lg text-sky-500">
-                  Ziel festlegen <ChevronRight className="size-5" />
-                </p>
-              </Link>
-            )}
-          </Reveal>
-          <Reveal delay={120}>
-            <Meter
-              scope={monthLabel(month)}
-              title={figures.target > 0 ? `${num(figures.reported)} gemeldet` : "Noch kein Monatsziel"}
-              ratio={monthRatio}
-              marker={figures.target > 0 ? expected : undefined}
-              status={figures.target > 0 ? courseStatus(monthRatio, expected) : undefined}
-              detail={
-                figures.target > 0
-                  ? `Ziel ${num(figures.target)} · noch ${num(Math.max(0, figures.target - figures.reported))}`
-                  : "Lege dein Monatsziel fest – am besten aus deinem großen Ziel abgeleitet."
-              }
-              size="md"
-              tone="sky"
-              href="/planung"
-            />
-          </Reveal>
-          <Reveal delay={240}>
-            <Meter
-              scope="Diese Woche"
-              title={
-                weekTargetVolume > 0 ? `${num(weekVolume)} gemeldet` : talksGoal ? `${talksDone} von ${talksGoal} Gesprächen` : "Noch kein Wochenplan"
-              }
-              ratio={weekRatio}
-              marker={weekPlan ? weekExpected : undefined}
-              detail={
-                weekTargetVolume > 0
-                  ? `Ziel ${num(weekTargetVolume)}${talksGoal ? ` · ${talksDone} von ${talksGoal} Gesprächen geführt` : ""}`
-                  : weekPlan
-                    ? "Deine Aktivitäten im Verhältnis zum Wochenziel"
-                    : "Leite deine Woche mit einem Klick aus dem Monat ab."
-              }
-              size="sm"
-              tone="lime"
-              href="/planung?ansicht=woche"
-            />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Diese Woche: Gespräche + Impuls */}
-      <section className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <Reveal>
-          <Card className="h-full">
-            <SectionTitle
-              hint={weekPlan ? "Deine Gespräche im Verhältnis zum Wochenziel" : undefined}
-              action={
-                <Link href="/planung?ansicht=woche" className="flex items-center gap-0.5 text-[15px] whitespace-nowrap text-sky-500 hover:underline">
-                  Zur Woche <ChevronRight className="size-4" />
+              <p className="mt-3 text-[13px] text-muted">
+                Sobald Zielposition und Monatsziel stehen, siehst du hier die Rechnung: vom großen Ziel bis zu den Terminen dieser Woche.{" "}
+                <Link href="/planung" className="text-sky-500 hover:underline">
+                  Monat planen
                 </Link>
-              }
-            >
-              Deine Gespräche
-            </SectionTitle>
-            {weekTypes.length ? (
-              <ul className="space-y-5">
-                {weekTypes.map((t, i) => {
-                  const goal = weekTargets[t.key] ?? 0;
-                  const actual = weekActuals[t.key] ?? 0;
-                  return (
-                    <li key={t.key}>
-                      <div className="mb-2 flex items-baseline justify-between text-[15px]">
-                        <span className="font-medium text-ink">{t.name}</span>
-                        <span className="tabular text-muted">
-                          <span className="text-lg font-semibold text-navy-800">{actual}</span> / {goal}
-                        </span>
-                      </div>
-                      <Progress value={goal ? actual / goal : 0} tone={actual >= goal ? "good" : "navy"} delay={150 + i * 100} label={t.name} />
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="leading-relaxed text-muted">Noch kein Wochenplan. Leite ihn mit einem Klick aus deinem Monatsziel ab.</p>
-            )}
-            {weekPlan?.focus && (
-              <p className="mt-7 rounded-2xl bg-sand-100 px-4 py-3 text-[15px] text-ink">
-                <span className="font-semibold">Fokus:</span> {weekPlan.focus}
               </p>
             )}
-          </Card>
-        </Reveal>
+          </section>
 
-        <Reveal delay={120}>
-          <div className="flex h-full flex-col justify-between rounded-(--radius-card) bg-lime-500 p-8 text-navy-800 sm:p-10">
-            <div>
-              <p className="flex items-center gap-2 text-base font-semibold">
-                <MessageCircleQuestion className="size-4" /> {nudge.title}
-              </p>
-              <p className="mt-4 font-display text-3xl leading-[1.12] sm:text-4xl">{nudge.text}</p>
+          <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            {/* Diese Woche: Terminlage */}
+            <div className="animate-rise [animation-delay:180ms]">
+              <TerminlagePanel data={terminlage} goalTitle={star?.title ?? null} />
             </div>
-            <div className="mt-10">
-              <LinkButton href="/planung?ansicht=woche" variant="navy" size="lg">
-                {nudge.cta} <ArrowRight className="size-4" />
-              </LinkButton>
-            </div>
-          </div>
-        </Reveal>
-      </section>
 
-      {/* Als Nächstes + Team */}
-      <section className={`grid gap-4 ${hasTeam ? "lg:grid-cols-2" : ""}`}>
-        <Reveal>
-          <Card className="h-full">
-            <SectionTitle
-              action={
-                <Link href="/aufgaben" className="flex items-center gap-0.5 text-[15px] whitespace-nowrap text-sky-500 hover:underline">
-                  Alle Aufgaben <ChevronRight className="size-4" />
+            {/* Als Nächstes */}
+            <section className="flex animate-rise flex-col rounded-(--radius-card) bg-surface p-4 sm:p-5 [animation-delay:270ms]">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-xl text-navy-800">Als Nächstes</h2>
+                <Link href="/aufgaben" className="flex items-center gap-0.5 text-sm whitespace-nowrap text-sky-500 hover:underline">
+                  Alle <ChevronRight className="size-4" />
                 </Link>
-              }
-            >
-              Als Nächstes
-            </SectionTitle>
-            {tasks.data?.length ? (
-              <ul className="divide-y divide-line">
-                {tasks.data.map((t) => {
-                  const overdue = t.due_date !== null && t.due_date < today;
-                  return (
-                    <li key={t.id} className="flex items-center gap-3 py-3.5">
-                      <CalendarCheck className={overdue ? "size-5 shrink-0 text-bad" : "size-5 shrink-0 text-faint"} />
-                      <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{t.title}</span>
-                      <Badge tone={overdue ? "bad" : t.due_date === today ? "warn" : "neutral"}>
-                        {overdue ? "überfällig" : t.due_date === today ? "heute" : formatDate(t.due_date)}
-                      </Badge>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="leading-relaxed text-muted">Keine offenen Aufgaben. Gut gemacht.</p>
-            )}
-          </Card>
-        </Reveal>
-
-        {hasTeam && (
-          <Reveal delay={120}>
-            <Link href="/team" className="card-hover group relative block h-full overflow-hidden rounded-(--radius-card) bg-navy-800 p-8 text-white sm:p-10">
-              <GoalArt seed={`team-${userId}`} className="absolute inset-x-0 bottom-0 h-28 w-full" />
-              <div className="relative">
-                <p className="text-base font-semibold text-lime-500">Dein Team</p>
-                <p className="font-display mt-3 text-3xl leading-[1.1] sm:text-4xl">
-                  {team.downline.length} {team.downline.length === 1 ? "Partner" : "Partnerinnen und Partner"} auf dem Weg.
-                </p>
-                <p className="mt-4 text-lg text-white/75">
-                  <span className="tabular font-semibold text-white">{compact(teamReported)}</span> von {compact(teamTarget)} gemeldet
-                </p>
-                <p className="mt-5 flex items-center gap-1 text-[17px] text-sky-300">
-                  Team-Cockpit <ChevronRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </p>
               </div>
-              <div className="h-32" />
-            </Link>
-          </Reveal>
-        )}
-      </section>
-
-      {level && (
-        <p className="text-center text-sm text-faint">
-          {level.name} · Eingereichtes und Abgerechnetes findest du im Detail unter{" "}
-          <Link href="/vorgaenge?ansicht=abrechnung" className="text-sky-500 hover:underline">
-            Vorgänge
-          </Link>
-          .
-        </p>
-      )}
+              {tasks.data?.length ? (
+                <ul className="mt-2 divide-y divide-line">
+                  {tasks.data.map((t) => {
+                    const overdue = t.due_date !== null && t.due_date < today;
+                    return (
+                      <li key={t.id} className="flex items-start gap-2.5 py-2">
+                        <CalendarCheck className={`mt-0.5 size-4 shrink-0 ${overdue ? "text-bad" : "text-faint"}`} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm leading-snug text-ink">{t.title}</span>
+                          <span className={`text-xs ${overdue ? "text-bad" : "text-muted"}`}>
+                            {overdue ? "überfällig" : t.due_date === today ? "heute" : t.due_date ? `bis ${formatDate(t.due_date)}` : ""}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-muted">Keine offenen Aufgaben. Gut gemacht.</p>
+              )}
+              {hasTeam && (
+                <Link href="/team" className="group mt-auto flex items-center gap-3 rounded-2xl bg-sand-100 p-3.5 transition-colors hover:bg-sand-200">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold text-sky-500">Dein Team · {team.downline.length} Partner</span>
+                    <span className="tabular block truncate text-sm text-ink">
+                      <span className="font-semibold text-navy-800">{compact(teamReported)}</span> / {compact(teamTarget)} gemeldet
+                    </span>
+                  </span>
+                  <ChevronRight className="size-4 text-faint transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

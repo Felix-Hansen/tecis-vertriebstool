@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Flag, Info, Target } from "lucide-react";
 import { ActionForm, FormActions, Modal, SubmitButton } from "@/components/forms";
 import { CountUp, Reveal } from "@/components/motion";
-import { Badge, Card, Field, Input, LinkButton, PageHeader, Progress, Ring, SectionTitle, Select } from "@/components/ui";
+import { Badge, Card, Field, Input, LinkButton, PageHeader, Progress, Ring, SectionTitle, Select, Tabs } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import {
   commissionExample,
@@ -22,7 +22,11 @@ import { CareerMap } from "./career-map";
 
 export const metadata = { title: "Mein Weg" };
 
-export default async function KarrierePage() {
+type View = "weg" | "stufe" | "monat" | "beispiel";
+
+export default async function KarrierePage({ searchParams }: { searchParams: Promise<{ ansicht?: string }> }) {
+  const { ansicht } = await searchParams;
+  const view: View = ansicht === "stufe" || ansicht === "monat" || ansicht === "beispiel" ? ansicht : "weg";
   const { supabase, userId, profile } = await getSession();
   const today = todayISO();
   const [config, team, volumes, planRes, milestonesRes] = await Promise.all([
@@ -109,7 +113,7 @@ export default async function KarrierePage() {
   );
 
   return (
-    <div className="space-y-16 lg:space-y-24">
+    <div className="space-y-6">
       <div>
         <PageHeader
           eyebrow="Vom Ziel zum nächsten Schritt"
@@ -134,7 +138,17 @@ export default async function KarrierePage() {
           }
         />
 
-        <Card className="hidden animate-rise md:block [animation-delay:120ms]">
+        <Tabs
+          active={view}
+          items={[
+            { key: "weg", label: "Mein Weg", href: "/karriere" },
+            { key: "stufe", label: "Nächste Stufe", href: "/karriere?ansicht=stufe" },
+            { key: "monat", label: "Mein Monat", href: "/karriere?ansicht=monat" },
+            { key: "beispiel", label: "Rechenbeispiel", href: "/karriere?ansicht=beispiel" },
+          ]}
+        />
+
+        <Card className={view === "weg" ? "hidden animate-rise md:block [animation-delay:120ms]" : "hidden"}>
           <CareerMap
             levels={levels}
             currentId={profile.career_level_id}
@@ -146,7 +160,7 @@ export default async function KarrierePage() {
       </div>
 
       {/* Nächster Meilenstein */}
-      {step && ev && (
+      {view === "stufe" && step && ev && (
         <section>
           <Reveal>
             <SectionTitle hint={ev.windowStart ? `Bewertungszeitraum seit ${monthLabel(ev.windowStart)} · abgerechnetes Netto-Volumen` : undefined}>
@@ -165,7 +179,7 @@ export default async function KarrierePage() {
             <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
               <Reveal>
                 <Card tone="navy" className="flex h-full flex-col items-center justify-center gap-6 text-center">
-                  <Ring value={ev.overallPct} size={200} stroke={14} onNavy>
+                  <Ring value={ev.overallPct} size={168} stroke={13} onNavy>
                     <CountUp value={Math.round(ev.overallPct * 100)} suffix=" %" className="text-5xl font-semibold" />
                     <span className="mt-1 text-sm text-white/60">erreicht</span>
                   </Ring>
@@ -270,7 +284,7 @@ export default async function KarrierePage() {
       )}
 
       {/* Was heißt das für meinen Monat? */}
-      {step && ev && !ev.special && (
+      {view === "monat" && step && ev && !ev.special && (
         <section>
           <Reveal>
             <SectionTitle hint="Aus dem Ziel zurückgerechnet – mit deinen persönlichen Quoten. Du entscheidest, was du übernimmst.">
@@ -281,7 +295,7 @@ export default async function KarrierePage() {
             <Reveal>
               <Card className="h-full">
                 <p className="text-sm text-muted">Eigenvolumen pro Monat</p>
-                <p className="tabular mt-2 text-5xl font-semibold tracking-tight text-navy-800">
+                <p className="tabular mt-2 text-4xl font-semibold tracking-tight text-navy-800">
                   <CountUp value={suggestedOwn} />
                 </p>
                 <p className="mt-3 text-[15px] leading-relaxed text-muted">
@@ -331,9 +345,9 @@ export default async function KarrierePage() {
         </section>
       )}
 
-      {/* Meilensteine */}
-      {path.length > 0 && (
-        <section>
+      {/* Meilensteine (auf kleinen Bildschirmen ersetzt die Liste die Karte) */}
+      {(view === "monat" || view === "weg") && path.length > 0 && (
+        <section className={view === "weg" ? "md:hidden" : undefined}>
           <Reveal>
             <SectionTitle hint="Dein geplanter Weg bis zum Ziel.">Meilensteine</SectionTitle>
           </Reveal>
@@ -386,7 +400,7 @@ export default async function KarrierePage() {
       )}
 
       {/* Rechenbeispiel */}
-      {current && step && nowExample && nextExample && (
+      {view === "beispiel" && current && step && nowExample && nextExample && (
         <section>
           <Reveal>
             <SectionTitle hint="Auf Basis deines Volumens der letzten Monate. Ein Rechenbeispiel, keine Zusage.">

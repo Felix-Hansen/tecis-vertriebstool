@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Wand2 } from "lucide-react";
+import { Modal } from "@/components/forms";
 import { CountUp, Reveal } from "@/components/motion";
 import { Badge, Button, Card, courseStatus, PageHeader, Progress, SectionTitle, Tabs } from "@/components/ui";
 import { getSession } from "@/lib/auth";
@@ -72,7 +73,7 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
     return (
       <div>
         {header}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex items-center gap-1">
             <Link href={`/planung?m=${addMonths(month, -1).slice(0, 7)}`} aria-label="Vorheriger Monat" className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-sand-200 hover:text-ink">
               <ChevronLeft className="size-5" />
@@ -82,20 +83,18 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
               <ChevronRight className="size-5" />
             </Link>
           </div>
-          <Badge tone={figures.planConfirmed ? "good" : figures.hasPlan ? "warn" : "neutral"}>
-            {figures.planConfirmed ? "Plan bestätigt" : figures.hasPlan ? "Entwurf" : "Noch kein Plan"}
-          </Badge>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
-          <Reveal>
-            <Card className="h-full">
-              <SectionTitle hint="Rechne vom Ziel zurück – und passe an, was sich für dich richtig anfühlt.">Mein Plan</SectionTitle>
-              {suggestion > 0 && !plan && (
-                <p className="mb-5 rounded-2xl bg-sky-100 px-4 py-3 text-sm text-navy-800">
-                  Vorschlag aus „Mein Weg“ übernommen: {num(suggestion)} Volumen. Prüfe ihn und bestätige, wenn er passt.
-                </p>
-              )}
+          <div className="flex items-center gap-3">
+            <Badge tone={figures.planConfirmed ? "good" : figures.hasPlan ? "warn" : "neutral"}>
+              {figures.planConfirmed ? "Plan bestätigt" : figures.hasPlan ? "Entwurf" : "Noch kein Plan"}
+            </Badge>
+            <Modal
+              trigger={figures.hasPlan ? "Monatsziel anpassen" : "Monatsziel festlegen"}
+              title={`Mein Plan für ${monthLabel(month)}`}
+              description="Rechne vom Ziel zurück – und passe an, was sich für dich richtig anfühlt."
+              variant={figures.hasPlan ? "secondary" : "primary"}
+              size="sm"
+              wide
+            >
               <MonthPlanForm
                 key={month}
                 month={month.slice(0, 7)}
@@ -106,12 +105,18 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
                 note={plan?.note ?? ""}
                 confirmed={figures.planConfirmed}
               />
-            </Card>
-          </Reveal>
+            </Modal>
+          </div>
+        </div>
 
-          <div className="space-y-4">
-            <Reveal delay={90}>
-              <Card tone="navy">
+        {suggestion > 0 && !plan && (
+          <p className="mb-4 rounded-2xl bg-sky-100 px-4 py-3 text-sm text-navy-800">
+            Vorschlag aus „Mein Weg“: {num(suggestion)} Volumen. Öffne „Monatsziel festlegen“, prüfe ihn und bestätige, wenn er passt.
+          </p>
+        )}
+        <div className="grid gap-4 lg:grid-cols-2">
+            <Reveal>
+              <Card tone="navy" className="h-full">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-sm text-white/70">Wo stehe ich?</p>
@@ -150,8 +155,8 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
               </Card>
             </Reveal>
 
-            <Reveal delay={160}>
-              <Card>
+            <Reveal delay={90}>
+              <Card className="h-full">
                 <SectionTitle hint="Deine Gespräche in diesem Monat">Soll und Ist</SectionTitle>
                 <ul className="space-y-5">
                   {types
@@ -188,7 +193,6 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
                 </p>
               </Card>
             </Reveal>
-          </div>
         </div>
       </div>
     );
@@ -228,7 +232,7 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
   return (
     <div>
       {header}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex items-center gap-1">
           <Link href={`/planung?ansicht=woche&w=${addDays(week, -7)}`} aria-label="Vorherige Woche" className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-sand-200 hover:text-ink">
             <ChevronLeft className="size-5" />
@@ -238,9 +242,28 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
             <ChevronRight className="size-5" />
           </Link>
         </div>
-        <Badge tone={plan?.status === "bestaetigt" ? "good" : plan ? "warn" : "neutral"}>
-          {plan?.status === "bestaetigt" ? "Woche bestätigt" : plan ? "Entwurf" : "Noch kein Plan"}
-        </Badge>
+        <div className="flex items-center gap-3">
+          <Badge tone={plan?.status === "bestaetigt" ? "good" : plan ? "warn" : "neutral"}>
+            {plan?.status === "bestaetigt" ? "Woche bestätigt" : plan ? "Entwurf" : "Noch kein Plan"}
+          </Badge>
+          <Modal trigger="Wochenziele" title={`Wochenziele · ${weekLabel(week)}`} description="Abgeleitet aus deinem Monat – du bestätigst oder passt an." variant="secondary" size="sm" wide>
+            <form action={deriveWeekPlan} className="mb-5">
+              <input type="hidden" name="week_start" value={week} />
+              <Button variant="secondary" size="sm" type="submit">
+                <Wand2 className="size-4" /> Aus Monatsziel ableiten
+              </Button>
+            </form>
+            <WeekPlanForm
+              key={`${week}-${plan?.updated_at ?? "neu"}`}
+              weekStart={week}
+              types={types}
+              initialVolume={Number(plan?.target_volume ?? 0)}
+              initialTargets={targets}
+              focus={plan?.focus ?? ""}
+              confirmed={plan?.status === "bestaetigt"}
+            />
+          </Modal>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
@@ -258,43 +281,9 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
           </Card>
         </Reveal>
 
-        <Reveal delay={90}>
-          <Card className="h-full">
-            <SectionTitle
-              hint="Abgeleitet aus deinem Monat – du bestätigst oder passt an."
-              action={
-                <form action={deriveWeekPlan}>
-                  <input type="hidden" name="week_start" value={week} />
-                  <Button variant="secondary" size="sm" type="submit">
-                    <Wand2 className="size-4" /> Aus Monat ableiten
-                  </Button>
-                </form>
-              }
-            >
-              Wochenziele
-            </SectionTitle>
-            <WeekPlanForm
-              key={`${week}-${plan?.updated_at ?? "neu"}`}
-              weekStart={week}
-              types={types}
-              initialVolume={Number(plan?.target_volume ?? 0)}
-              initialTargets={targets}
-              focus={plan?.focus ?? ""}
-              confirmed={plan?.status === "bestaetigt"}
-            />
-          </Card>
-        </Reveal>
-      </div>
-
-      <section className="mt-16 lg:mt-24">
-        <Reveal>
-          <SectionTitle hint="Montag planen, Mittwoch prüfen, Freitag abschließen. Du findest deine Lösungen selbst – die Fragen helfen dabei.">
-            Mein Wochenrhythmus
-          </SectionTitle>
-        </Reveal>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid content-start gap-3">
           {(["start", "mitte", "abschluss"] as const).map((kind, i) => (
-            <Reveal key={kind} delay={i * 90}>
+            <Reveal key={kind} delay={90 + i * 70}>
               <CheckinCard
                 kind={kind}
                 weekStart={week}
@@ -306,7 +295,7 @@ export default async function PlanungPage({ searchParams }: { searchParams: Prom
             </Reveal>
           ))}
         </div>
-      </section>
+      </div>
     </div>
   );
 }
