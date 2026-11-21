@@ -29,7 +29,8 @@ Konzept, Entscheidungen, Vereinfachungen und Roadmap stehen in `docs/KONZEPT.md`
   flache Kacheln, viel Weißraum, Inhalte blenden beim Scrollen ein. Ausdrücklich **nicht** warm/cremefarben
   mit Serifen. Schlicht und aufgeräumt, nichts überladen.
 - Bausteine in `src/components/ui.tsx`, Animationen in `src/components/motion.tsx` (`Reveal`, `CountUp`).
-- Das tecis-Logo ist bewusst nicht eingebaut (Freigabe offen).
+- Die tecis-Wortmarke (von den Auftraggebern geliefert) steht in Navigation und Login: `public/brand/`.
+  Blau auf Weiß, Weiß auf tecis Blau. Freigabe durch das Brandmanagement ist Sache der Auftraggeber.
 
 ## Technik
 
@@ -40,6 +41,16 @@ Konzept, Entscheidungen, Vereinfachungen und Roadmap stehen in `docs/KONZEPT.md`
 - Nach Schemaänderungen: neue Migration anlegen, `npx supabase db reset`, dann
   `npx supabase gen types typescript --local > src/lib/supabase/database.types.ts`.
 - Neue Enum-Werte brauchen eine eigene Migration vor ihrer ersten Verwendung.
+
+## Feedback-Schleife
+
+Die Auftraggeber können die App erst nach dem Hosting selbst anklicken. Bis dahin (und für schnelle
+Abstimmungen) nach sichtbaren Änderungen `node scripts/vorschau.cjs` ausführen und die Datei
+`vorschau/kompass-vorschau.html` schicken: eine klickbare Momentaufnahme aller Seiten in einer Datei.
+
+Begriffe aus ihrem System: Termine heißen S1, S2, S3, Service (SV), Recruiting (RC); je Person gibt es dort
+„Umsatz / Prognose / Zielwert" und „Gem. Volumen" (gemeldetes Volumen). Echte Namen und Vermittlernummern
+aus Screenshots gehören nie ins Repository.
 
 ## Arbeiten in der Cloud-Sitzung
 

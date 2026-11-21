@@ -15,7 +15,7 @@ export default function LoginPage() {
       <section className="relative hidden overflow-hidden bg-navy-800 text-white lg:flex lg:flex-col lg:justify-between lg:p-14">
         <div className="pointer-events-none absolute -top-40 -right-40 size-[38rem] animate-drift rounded-full bg-sky-500/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-52 -left-32 size-[34rem] animate-drift rounded-full bg-lime-500/10 blur-3xl [animation-delay:-6s]" />
-        <Wordmark onNavy className="relative animate-fade" />
+        <Wordmark onNavy className="relative animate-fade [&_img]:h-7" />
         <PathArt className="pointer-events-none absolute top-1/2 left-1/2 w-[30rem] max-w-[75%] -translate-x-1/2 -translate-y-[70%] overflow-visible" />
         <div className="relative max-w-xl">
           <h1 className="animate-rise font-display text-6xl leading-[1.02] xl:text-7xl [animation-delay:200ms]">

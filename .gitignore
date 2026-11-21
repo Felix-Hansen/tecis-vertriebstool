@@ -49,3 +49,6 @@ supabase/.branches
 # tests
 /test-results
 /screenshots
+
+# klickbare Vorschau (wird erzeugt)
+/vorschau

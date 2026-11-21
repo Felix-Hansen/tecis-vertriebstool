@@ -14,13 +14,14 @@ export function Mark({ className, onNavy = false }: { className?: string; onNavy
   );
 }
 
+/** tecis-Wortmarke (mit ®) plus Produktname. Blau auf Weiß, Weiß auf tecis Blau – wie im Manual vorgesehen. */
 export function Wordmark({ onNavy = false, className }: { onNavy?: boolean; className?: string }) {
   return (
-    <span className={clsx("inline-flex items-center gap-2.5", className)}>
-      <Mark onNavy={onNavy} />
-      <span className={clsx("text-xl leading-none font-semibold tracking-tight", onNavy ? "text-white" : "text-navy-800")}>
-        Kompass
-      </span>
+    <span className={clsx("inline-flex items-center gap-3", onNavy ? "text-white" : "text-navy-800", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={onNavy ? "/brand/tecis-weiss.png" : "/brand/tecis-blau.png"} alt="tecis" width={720} height={256} className="h-[22px] w-auto" />
+      <span aria-hidden className="h-5 w-px bg-current opacity-25" />
+      <span className="text-[17px] leading-none font-semibold tracking-tight">Kompass</span>
     </span>
   );
 }

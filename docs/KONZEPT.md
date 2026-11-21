@@ -39,7 +39,7 @@ Garten näher". Das passt zur „Ökonomie der Fairness": Teilhabe und persönli
   Vereinfachungen stehen in Abschnitt 6.
 - *Datenschutz:* Kundendaten sind der heikelste Teil. Der Prototyp arbeitet mit Kundenkürzeln statt Namen.
 - *Marke und Freigabe:* Ein Tool im tecis-Look mit Vertragsdaten sollte mit Brandmanagement bzw. Zentrale
-  abgestimmt sein, bevor es breit ausgerollt wird. Das Logo ist deshalb noch nicht eingebaut.
+  abgestimmt sein, bevor es breit ausgerollt wird.
 
 **4. Architektur.** Siehe Abschnitt 3.
 
@@ -119,7 +119,8 @@ Rechtematrix (z. B. Module je Stufe freischalten) ist für Phase 4 vorgesehen.
   Inhalte blenden beim Scrollen ein, Zahlen zählen hoch. „Bewegung reduzieren" im System wird respektiert.
 - Abweichung vom Manual: Headlines in DM Sans statt Tinos (euer Wunsch nach Apple-Anmutung). Mit einer Zeile
   in `globals.css` umstellbar.
-- Logo: noch nicht eingebaut (liegt nur als Styleguide-PDF vor; Nutzung sollte freigegeben sein).
+- tecis-Wortmarke mit ® in Navigation und Login (Blau auf Weiß, Weiß auf Blau). Die Freigabe für den
+  breiten Einsatz sollte mit dem Brandmanagement geklärt sein.
 
 ## 6. Bewusste Vereinfachungen im Prototyp
 

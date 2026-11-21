@@ -104,7 +104,7 @@ export function CountUp({
   }, [value, duration, decimals, prefix, suffix]);
 
   return (
-    <span ref={ref} className={clsx("tabular", className)}>
+    <span ref={ref} className={clsx("tabular", className)} data-countup={value} data-decimals={decimals} data-prefix={prefix} data-suffix={suffix}>
       {finalText}
     </span>
   );
