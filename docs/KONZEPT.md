@@ -91,8 +91,8 @@ Trigger verhindern Selbstbeförderung, Selbst-Admin und Kreise in der Hierarchie
 
 | Bereich | Inhalt | Status |
 |---|---|---|
-| Heute | Warum mit Bild, Zielposition, Zielerreichung groß → klein, Umsatz melden, Wochenimpuls | fertig |
-| Vision | Ziele mit Bild (Foto-Upload, Motive, Fotosuche), Leitstern, Teilen | fertig, Fotosuche braucht Schlüssel |
+| Heute | Ziel als großes Foto, daneben die Terminlage (Ziel/Ist je Woche, Rückmeldung, Engpass-Dialog mit eigenen nächsten Schritten), Zielerreichung groß → klein, Umsatz melden | fertig |
+| Vision | Ziele mit Bild (Galerie mit 59 Fotos je Lebensbereich, eigenes Foto, freie Fotosuche), Leitstern, Teilen | fertig, freie Suche braucht Schlüssel |
 | Mein Weg | Karriere-V, Zielposition, Auswertung inkl. Bereichsregel, Rückwärtsrechnung, Rechenbeispiel | fertig |
 | Planung | Monatsplan mit Trichterrechnung, Wochenplan, Zähler, Reflexionsdialog | fertig |
 | Vorgänge | Pipeline (geplant/gemeldet/eingereicht), Produktion, Abrechnung | fertig |

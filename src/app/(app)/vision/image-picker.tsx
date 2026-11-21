@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, ImagePlus, Loader2, Search } from "lucide-react";
 import clsx from "clsx";
 import { GoalArt } from "@/components/goal-art";
 import { Input } from "@/components/ui";
+import { galleryCredit, galleryFor, gallerySrc, galleryThumb } from "@/lib/gallery";
 import type { ImageSuggestion } from "@/lib/goal-images";
 import { createClient } from "@/lib/supabase/client";
 import { confirmImageChoice, searchImages } from "./actions";
@@ -23,12 +24,14 @@ export function ImagePicker({
   initialPreview,
   initialCredit,
   defaultQuery,
+  initialCategory,
 }: {
   userId: string;
   initialValue: string | null;
   initialPreview: string | null;
   initialCredit: string | null;
   defaultQuery: string;
+  initialCategory: string;
 }) {
   const [selection, setSelection] = useState<Selection>({ value: initialValue ?? "", preview: initialPreview, credit: initialCredit });
   const [query, setQuery] = useState(defaultQuery);
@@ -36,8 +39,22 @@ export function ImagePicker({
   const [notice, setNotice] = useState<string | null>(null);
   const [searching, startSearch] = useTransition();
   const [uploading, setUploading] = useState(false);
+  const [category, setCategory] = useState(initialCategory);
+  const [showAll, setShowAll] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+
+  // Die Galerie folgt dem gewählten Lebensbereich im Formular.
+  useEffect(() => {
+    const select = rootRef.current?.closest("form")?.querySelector<HTMLSelectElement>('select[name="category"]');
+    if (!select) return;
+    const onChange = () => setCategory(select.value);
+    select.addEventListener("change", onChange);
+    return () => select.removeEventListener("change", onChange);
+  }, []);
+  const gallery = galleryFor(category);
+  const matching = gallery.filter((g) => g.categories.includes(category)).length;
+  const visible = showAll ? gallery : gallery.slice(0, Math.max(8, matching));
 
   const search = () =>
     startSearch(async () => {
@@ -96,7 +113,7 @@ export function ImagePicker({
       </p>
 
       {/* aktuelle Auswahl */}
-      <div className="relative mb-4 h-44 overflow-hidden rounded-2xl bg-navy-800">
+      <div className="relative mb-4 h-56 overflow-hidden rounded-2xl bg-navy-800">
         {selection.preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={selection.preview} alt="Gewähltes Bild" className="size-full object-cover" />
@@ -108,7 +125,40 @@ export function ImagePicker({
         )}
       </div>
 
-      {/* Fotovorschläge */}
+      {/* Galerie: passende Fotos zuerst */}
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        {visible.map((img) => {
+          const value = `gallery:${img.id}`;
+          const on = selection.value === value;
+          return (
+            <button
+              key={img.id}
+              type="button"
+              onClick={() => setSelection({ value, preview: gallerySrc(img.id), credit: galleryCredit(img) })}
+              title={img.label}
+              aria-label={img.label}
+              aria-pressed={on}
+              className={clsx("group relative aspect-[8/5] overflow-hidden rounded-xl ring-offset-2 transition-all duration-300 hover:scale-[1.04]", on && "ring-3 ring-sky-500")}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={galleryThumb(img.id)} alt="" loading="lazy" className="size-full object-cover" />
+              {on && (
+                <span className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-sky-500 text-white">
+                  <Check className="size-3.5" strokeWidth={3} />
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {!showAll && visible.length < gallery.length && (
+        <button type="button" onClick={() => setShowAll(true)} className="mt-3 text-sm font-medium text-sky-500 hover:underline">
+          Alle {gallery.length} Bilder zeigen
+        </button>
+      )}
+
+      {/* Bildsuche */}
+      <p className="mt-5 mb-2 text-xs text-muted">Nichts Passendes dabei? Such nach deinem eigenen Bild:</p>
       <div className="flex gap-2">
         <Input
           value={query}
@@ -126,9 +176,9 @@ export function ImagePicker({
           type="button"
           onClick={search}
           disabled={searching}
-          className="flex shrink-0 items-center gap-2 rounded-full bg-sky-500 px-5 text-sm font-medium text-white transition-colors hover:bg-[#0aaaf0] disabled:opacity-60"
+          className="flex shrink-0 items-center gap-2 rounded-full bg-sand-200 px-5 text-sm font-medium text-ink transition-colors hover:bg-sand-300 disabled:opacity-60"
         >
-          {searching ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />} Vorschläge
+          {searching ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />} Suchen
         </button>
       </div>
       {notice && <p className="mt-2 text-xs leading-relaxed text-muted">{notice}</p>}

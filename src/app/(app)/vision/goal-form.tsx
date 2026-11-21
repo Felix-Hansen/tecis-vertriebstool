@@ -14,6 +14,23 @@ export function GoalForm({ goal, userId, firstGoal = false }: { goal?: GoalWithI
           <Field label="Was möchtest du erreichen?" className="sm:col-span-2">
             <Input name="title" required maxLength={120} defaultValue={goal?.title} placeholder="z. B. Ein Zuhause mit Garten" />
           </Field>
+          <Field label="Lebensbereich" className="sm:col-span-2">
+            <Select name="category" defaultValue={goal?.category ?? "freiheit"}>
+              {GOAL_CATEGORIES.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <ImagePicker
+            userId={userId}
+            initialValue={goal?.image_url ?? null}
+            initialPreview={goal?.image_src ?? null}
+            initialCredit={goal?.image_credit ?? null}
+            defaultQuery=""
+            initialCategory={goal?.category ?? "freiheit"}
+          />
           <Field
             label="Warum ist dir das wichtig?"
             hint="Dein persönliches Warum. Dieser Satz begleitet dich auf deiner Startseite."
@@ -23,15 +40,6 @@ export function GoalForm({ goal, userId, firstGoal = false }: { goal?: GoalWithI
           </Field>
           <Field label="Wie sieht es konkret aus?" className="sm:col-span-2">
             <Textarea name="description" rows={2} defaultValue={goal?.description ?? ""} />
-          </Field>
-          <Field label="Lebensbereich">
-            <Select name="category" defaultValue={goal?.category ?? "freiheit"}>
-              {GOAL_CATEGORIES.map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.label}
-                </option>
-              ))}
-            </Select>
           </Field>
           <Field label="Bis wann?">
             <Input name="target_date" type="date" defaultValue={goal?.target_date ?? ""} />
@@ -56,13 +64,6 @@ export function GoalForm({ goal, userId, firstGoal = false }: { goal?: GoalWithI
               <option value="pausiert">Pausiert</option>
             </Select>
           </Field>
-          <ImagePicker
-            userId={userId}
-            initialValue={goal?.image_url ?? null}
-            initialPreview={goal?.image_src ?? null}
-            initialCredit={goal?.image_credit ?? null}
-            defaultQuery=""
-          />
         </div>
 
         <div className="mt-5 space-y-3 rounded-2xl bg-sand-100 p-4">

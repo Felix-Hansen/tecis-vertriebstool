@@ -42,6 +42,15 @@ Konzept, Entscheidungen, Vereinfachungen und Roadmap stehen in `docs/KONZEPT.md`
   `npx supabase gen types typescript --local > src/lib/supabase/database.types.ts`.
 - Neue Enum-Werte brauchen eine eigene Migration vor ihrer ersten Verwendung.
 
+## Startseite und Zielbilder
+
+- Ganz oben stehen das Ziel als großes Foto und daneben die **Terminlage** (Ziel/Ist an Terminen für diese
+  und die kommende Woche, `src/lib/terminlage.ts`, `src/components/terminlage-panel.tsx`). Rückmeldung
+  sofort: läuft / fast / nicht auf Kurs, dann der Engpass-Dialog mit selbst gewählten nächsten Schritten.
+  Die Auftraggeber wollen genau das „als Erstes" und ohne Verschachtelung.
+- Ziele brauchen echte, emotionale Fotos. Galerie: `public/vision` + `src/lib/gallery.ts` (Unsplash-Fotos
+  über picsum.photos; die Umgebung erlaubt diese beiden Adressen). Abstrakte Motive kamen nicht gut an.
+
 ## Feedback-Schleife
 
 Die Auftraggeber können die App erst nach dem Hosting selbst anklicken. Bis dahin (und für schnelle

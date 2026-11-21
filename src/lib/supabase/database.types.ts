@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"activity_types": {
                   Row: {
-                    "category": string,"funnel_step": number | null,"id": string,"is_active": boolean,"key": string,"name": string,"org_id": string,"sort_order": number
+                    "category": string,"funnel_step": number | null,"id": string,"is_active": boolean,"is_appointment": boolean,"key": string,"name": string,"org_id": string,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "category"?: string,"funnel_step"?: number | null,"id"?: string,"is_active"?: boolean,"key": string,"name": string,"org_id": string,"sort_order"?: number
+                    "category"?: string,"funnel_step"?: number | null,"id"?: string,"is_active"?: boolean,"is_appointment"?: boolean,"key": string,"name": string,"org_id": string,"sort_order"?: number
                   }
                   Update: {
-                    "category"?: string,"funnel_step"?: number | null,"id"?: string,"is_active"?: boolean,"key"?: string,"name"?: string,"org_id"?: string,"sort_order"?: number
+                    "category"?: string,"funnel_step"?: number | null,"id"?: string,"is_active"?: boolean,"is_appointment"?: boolean,"key"?: string,"name"?: string,"org_id"?: string,"sort_order"?: number
                   }
                   Relationships: [
                     {
@@ -399,14 +399,14 @@ isOneToOne: false
                   ]
                 },"week_plans": {
                   Row: {
-                    "confirmed_at": string | null,"created_at": string,"focus": string | null,"id": string,"status": string,"target_volume": number,"targets": NonNullable<Json>,"updated_at": string,"user_id": string,"week_start": string
+                    "appointments_booked": number | null,"appointments_target": number | null,"booked_at": string | null,"confirmed_at": string | null,"created_at": string,"focus": string | null,"id": string,"status": string,"target_volume": number,"targets": NonNullable<Json>,"updated_at": string,"user_id": string,"week_start": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "confirmed_at"?: string | null,"created_at"?: string,"focus"?: string | null,"id"?: string,"status"?: string,"target_volume"?: number,"targets"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"week_start": string
+                    "appointments_booked"?: number | null,"appointments_target"?: number | null,"booked_at"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"focus"?: string | null,"id"?: string,"status"?: string,"target_volume"?: number,"targets"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"week_start": string
                   }
                   Update: {
-                    "confirmed_at"?: string | null,"created_at"?: string,"focus"?: string | null,"id"?: string,"status"?: string,"target_volume"?: number,"targets"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"week_start"?: string
+                    "appointments_booked"?: number | null,"appointments_target"?: number | null,"booked_at"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"focus"?: string | null,"id"?: string,"status"?: string,"target_volume"?: number,"targets"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"week_start"?: string
                   }
                   Relationships: [
                     {

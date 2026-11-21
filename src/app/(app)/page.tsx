@@ -12,6 +12,8 @@ import { clamp01, compact, firstName, num } from "@/lib/format";
 import { readTargets } from "@/lib/funnel";
 import { withImages } from "@/lib/goal-images";
 import { activityFor, getMonthFigures, getMonthPlans, getWeekActivity, getWeekPlans } from "@/lib/overview";
+import { TerminlagePanel } from "@/components/terminlage-panel";
+import { getTerminlage } from "@/lib/terminlage";
 import { ReportSaleForm } from "./vorgaenge/deal-forms";
 
 export const metadata = { title: "Heute" };
@@ -90,7 +92,8 @@ export default async function DashboardPage() {
   const month = monthStart(today);
   const week = weekStart(today);
 
-  const [config, team, volumes, figures, weekPlans, weekActivity, weekReported, northStar, plan, tasks] = await Promise.all([
+  const [terminlage, config, team, volumes, figures, weekPlans, weekActivity, weekReported, northStar, plan, tasks] = await Promise.all([
+    getTerminlage(),
     getConfig(),
     getTeam(),
     getSettledVolumes(),
@@ -156,75 +159,67 @@ export default async function DashboardPage() {
           <p className="mt-4 text-xl font-medium text-muted sm:text-2xl">{formatDayLong(today)}</p>
         </header>
 
-        {/* Mein Warum – das Ziel als Bild, darunter die Position, die dorthin führt */}
+        {/* Mein Warum als großes Bild – und direkt daneben das Wichtigste für diese Woche: die Terminlage */}
         <section className="relative animate-rise overflow-hidden rounded-[2rem] bg-navy-800 text-white [animation-delay:120ms]">
           {star && (
-            <div className={`absolute inset-y-0 right-0 hidden md:block ${star.image_src ? "w-[62%]" : "w-[46%]"}`}>
-              {star.image_src ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={star.image_src} alt="" className="size-full object-cover" />
-                  <div className="absolute inset-0 bg-linear-to-r from-navy-800 via-navy-800/60 to-transparent" />
-                </>
-              ) : (
-                <GoalArt seed={star.motif} className="size-full" />
-              )}
-              {star.image_credit && (
-                <span className="absolute right-4 bottom-4 rounded-full bg-black/40 px-2 py-0.5 text-[10px] text-white/90 backdrop-blur">{star.image_credit}</span>
-              )}
-            </div>
-          )}
-          {star && (
-            <div className="relative h-52 md:hidden">
+            <div className="absolute inset-0">
               {star.image_src ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={star.image_src} alt="" className="size-full object-cover" />
+                <img src={star.image_src} alt="" className="size-full animate-kenburns object-cover" />
               ) : (
-                <GoalArt seed={star.motif} className="size-full" />
+                <GoalArt seed={star.motif} className="size-full opacity-60" />
               )}
+              <div className="absolute inset-0 bg-linear-to-r from-navy-950/75 via-navy-950/30 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-navy-950/55 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-navy-950/45 lg:hidden" />
             </div>
           )}
-          <div className="relative flex max-w-2xl flex-col p-8 sm:p-12 md:min-h-[26rem] lg:min-h-[32rem] lg:p-14">
-            <p className="flex items-center gap-2 text-base font-semibold text-lime-500">
-              <Sparkles className="size-4 animate-twinkle" /> Mein Warum
-            </p>
-            {star ? (
-              <>
-                <h2 className="mt-4 font-display text-5xl leading-[1.04] sm:text-6xl lg:text-7xl">{star.title}</h2>
-                {star.meaning && <p className="mt-6 max-w-lg text-xl leading-snug font-medium text-white/75 sm:text-2xl">{star.meaning}</p>}
-                <div className="mt-auto pt-10">
-                  {bigTarget && (
-                    <Link href="/karriere" className="group inline-flex items-center gap-3 rounded-full bg-white/10 py-2 pr-4 pl-2 ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/20">
-                      <span className="flex size-9 items-center justify-center rounded-full bg-lime-500 text-navy-800">
-                        <Star className="size-4 fill-navy-800" />
-                      </span>
-                      <span className="text-left leading-tight">
-                        <span className="block text-xs text-white/60">Dein Weg dorthin</span>
-                        <span className="block font-semibold">
-                          {bigTarget.name}
-                          {plan.data?.target_date ? ` · bis ${monthLabel(plan.data.target_date)}` : ""}
+          <div className="relative grid gap-8 p-7 sm:p-10 lg:min-h-[36rem] lg:grid-cols-[1.2fr_minmax(21rem,25rem)] lg:items-end lg:gap-12 lg:p-14">
+            <div className="flex h-full min-w-0 flex-col">
+              <p className="flex items-center gap-2 text-base font-semibold text-lime-500">
+                <Sparkles className="size-4 animate-twinkle" /> Mein Warum
+              </p>
+              {star ? (
+                <>
+                  <h2 className="mt-4 font-display text-4xl leading-[1.04] text-balance sm:text-6xl lg:text-7xl">{star.title}</h2>
+                  {star.meaning && <p className="mt-5 max-w-lg text-lg leading-snug font-medium text-white/85 sm:mt-6 sm:text-2xl">{star.meaning}</p>}
+                  <div className="mt-auto pt-7 sm:pt-10">
+                    {bigTarget && (
+                      <Link href="/karriere" className="group inline-flex items-center gap-3 rounded-full bg-white/12 py-2 pr-4 pl-2 ring-1 ring-white/20 backdrop-blur-xl transition-colors hover:bg-white/20">
+                        <span className="flex size-9 items-center justify-center rounded-full bg-lime-500 text-navy-800">
+                          <Star className="size-4 fill-navy-800" />
                         </span>
-                      </span>
-                      <ChevronRight className="size-4 text-white/60 transition-transform duration-300 group-hover:translate-x-1" />
-                    </Link>
-                  )}
-                  {star.target_date && <p className="mt-4 text-sm text-white/60">Mein Ziel bis {formatDate(star.target_date)}</p>}
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 className="mt-4 font-display text-5xl leading-[1.04] sm:text-6xl">Wofür machst du das alles?</h2>
-                <p className="mt-6 max-w-xl text-xl leading-snug font-medium text-white/75">
-                  Ein Plan trägt weiter, wenn er zu etwas führt, das dir wirklich wichtig ist. Halte fest, was das für dich
-                  ist – am besten mit einem Bild.
-                </p>
-                <div className="mt-10">
-                  <LinkButton href="/vision" variant="accent" size="lg">
-                    Meine Vision festhalten <ArrowRight className="size-4" />
-                  </LinkButton>
-                </div>
-              </>
-            )}
+                        <span className="text-left leading-tight">
+                          <span className="block text-xs text-white/70">Dein Weg dorthin</span>
+                          <span className="block font-semibold">
+                            {bigTarget.name}
+                            {plan.data?.target_date ? ` · bis ${monthLabel(plan.data.target_date)}` : ""}
+                          </span>
+                        </span>
+                        <ChevronRight className="size-4 text-white/60 transition-transform duration-300 group-hover:translate-x-1" />
+                      </Link>
+                    )}
+                    {star.image_credit && <p className="mt-4 text-[11px] text-white/45">{star.image_credit}</p>}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="mt-4 font-display text-5xl leading-[1.04] sm:text-6xl">Wofür machst du das alles?</h2>
+                  <p className="mt-6 max-w-xl text-xl leading-snug font-medium text-white/75">
+                    Ein Plan trägt weiter, wenn er zu etwas führt, das dir wirklich wichtig ist. Such dir ein Bild aus,
+                    bei dem du sofort Lust bekommst.
+                  </p>
+                  <div className="mt-10">
+                    <LinkButton href="/vision" variant="accent" size="lg">
+                      Mein Ziel mit Bild festhalten <ArrowRight className="size-4" />
+                    </LinkButton>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="min-w-0">
+              <TerminlagePanel data={terminlage} goalTitle={star?.title ?? null} />
+            </div>
           </div>
         </section>
       </div>

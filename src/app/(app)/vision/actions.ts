@@ -29,10 +29,10 @@ export async function saveGoal(_prev: ActionResult | null, formData: FormData): 
   if (!parsed.success) return fail(firstError(parsed.error));
   const { id, ...values } = parsed.data;
 
-  // Erlaubt: Foto per https, eigenes Foto im eigenen Speicherordner, eingebautes Motiv.
+  // Erlaubt: Galeriebild, Foto per https, eigenes Foto im eigenen Speicherordner, eingebautes Motiv.
   const img = values.image_url;
   const ownUpload = new RegExp(`^storage:${userId}/[a-f0-9-]{36}\\.(jpg|png|webp)$`);
-  if (img && !(img.startsWith("https://") || ownUpload.test(img) || /^motif:[a-z]{2,20}$/.test(img))) {
+  if (img && !(img.startsWith("https://") || ownUpload.test(img) || /^motif:[a-z]{2,20}$/.test(img) || /^gallery:\d{1,5}$/.test(img))) {
     return fail("Dieses Bild kann nicht verwendet werden.");
   }
   if (!img?.startsWith("https://")) values.image_credit = null;
@@ -85,7 +85,7 @@ export async function searchImages(query: string): Promise<{ images: ImageSugges
   await getSession();
   const key = process.env.UNSPLASH_ACCESS_KEY;
   if (!key) {
-    return { images: [], message: "Fotovorschläge sind noch nicht eingerichtet. Lade ein eigenes Foto hoch oder wähle ein Motiv." };
+    return { images: [], message: "Die freie Bildsuche ist noch nicht eingerichtet. Wähle ein Bild aus der Galerie oder lade ein eigenes Foto hoch." };
   }
   const term = String(query).trim().slice(0, 80);
   if (!term) return { images: [] };

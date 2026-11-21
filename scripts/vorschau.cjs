@@ -92,13 +92,20 @@ async function dataUri(page, url, mime) {
     }
 
     if (role === ROLES[0]) {
-      // Bilder (Logo) als Daten einbetten – für alle Seiten identisch
+      // Logo als Daten einbetten – für alle Seiten identisch
       const imgs = new Set();
       for (const t of templates) for (const m of t.html.matchAll(/src="(\/brand\/[^"]+\.png)"/g)) imgs.add(m[1]);
       for (const src of imgs) {
         const uri = await dataUri(page, src, "image/png");
         globalThis.__imgs = { ...(globalThis.__imgs ?? {}), [src]: uri };
       }
+    }
+    // Zielfotos aus der Galerie, die auf den erfassten Seiten vorkommen
+    const photos = new Set();
+    for (const t of templates) for (const m of t.html.matchAll(/src="(\/vision\/[^"]+\.jpg)"/g)) photos.add(m[1]);
+    for (const src of photos) {
+      if (globalThis.__imgs?.[src]) continue;
+      globalThis.__imgs = { ...(globalThis.__imgs ?? {}), [src]: await dataUri(page, src, "image/jpeg") };
     }
     await ctx.close();
   }

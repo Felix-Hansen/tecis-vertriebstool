@@ -190,6 +190,27 @@ begin
          reported_at = greatest(this_month, current_date - (random() * 12)::int)
    where status = 'geplant' and planned_month = this_month and random() < 0.5;
 
+  -- Terminlage: stehende Termine je Woche. Die laufende Woche ist gut gefüllt,
+  -- die kommende hat bei den meisten noch Lücken (zeigt den Engpass-Dialog).
+  update public.week_plans w
+     set appointments_booked = (
+           select coalesce(sum(e.count), 0) from public.activity_entries e
+             join public.activity_types t on t.id = e.activity_type_id and t.is_appointment
+            where e.user_id = w.user_id and e.entry_date between w.week_start and w.week_start + 6),
+         booked_at = w.week_start + interval '10 hours'
+   where w.week_start < this_week;
+  update public.week_plans w
+     set appointments_booked = greatest(1, (
+           select coalesce(sum(e.count), 0) from public.activity_entries e
+             join public.activity_types t on t.id = e.activity_type_id and t.is_appointment
+            where e.user_id = w.user_id and e.entry_date between w.week_start and w.week_start + 6) + 2),
+         booked_at = now()
+   where w.week_start = this_week;
+  insert into public.week_plans (user_id, week_start, appointments_booked, booked_at)
+  select du.id, this_week + 7, x.booked, now()
+    from (values ('lena', 5), ('jonas', 9), ('katharina', 7), ('sophie', 3), ('nina', 12)) as x(key, booked)
+    join demo_users du on du.key = x.key;
+
   -- Karrierepläne
   insert into public.career_plans (user_id, target_level_id, target_date, target_monthly_income)
   select du.id, cl.id, (this_month + make_interval(months => x.months))::date, x.income
@@ -227,6 +248,19 @@ begin
         'Ich will beweisen, dass Beratung auf höchstem Niveau und Lebensqualität zusammengehen.', 'reisen', 24, 40000, 1, 30, true, false)
     ) as x(key, title, description, meaning, category, months, amount, priority, progress, star, shared)
     join demo_users du on du.key = x.key;
+
+  update public.vision_goals g set image_url = 'gallery:' || x.img, image_credit = x.credit
+    from (values
+      ('Ein Zuhause mit Garten', '206', 'Foto: Philipp Reiner / Unsplash'),
+      ('Vier Wochen Neuseeland', '1015', null),
+      ('Mein eigenes Team führen', '441', null),
+      ('Finanzielle Unabhängigkeit mit 45', '685', null),
+      ('Eine Repräsentanz aufbauen', '1067', null),
+      ('Zeit für die Familie', '838', null),
+      ('Mein erstes eigenes Auto', '1071', null),
+      ('Ein Jahr Sabbatical in Lissabon', '397', null)
+    ) as x(title, img, credit)
+   where g.title = x.title;
 
   -- Reflexionen
   insert into public.checkins (user_id, week_start, kind, answers, shared_with_upline)

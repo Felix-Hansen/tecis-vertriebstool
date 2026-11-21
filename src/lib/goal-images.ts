@@ -1,10 +1,12 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { galleryById, galleryCredit, gallerySrc } from "@/lib/gallery";
 import type { Database, Tables } from "@/lib/supabase/database.types";
 
 /**
  * Bildquellen eines Ziels (Spalte vision_goals.image_url):
- *   https://…            Foto aus den Vorschlägen (wird direkt beim Anbieter geladen)
+ *   gallery:<id>         Foto aus der mitgelieferten Galerie (public/vision)
+ *   https://…            Foto aus der Bildsuche (wird direkt beim Anbieter geladen)
  *   storage:<pfad>       eigenes Foto im privaten Speicherbereich "vision"
  *   motif:<schlüssel>    eines der eingebauten Motive
  *   null                 Standardmotiv des Ziels
@@ -24,9 +26,16 @@ export async function withImages(
   return goals.map((g) => {
     const url = g.image_url;
     let image_src: string | null = null;
-    if (url?.startsWith("https://")) image_src = url;
+    let image_credit = g.image_credit;
+    if (url?.startsWith("gallery:")) {
+      const picture = galleryById(url.slice(8));
+      if (picture) {
+        image_src = gallerySrc(picture.id);
+        image_credit = galleryCredit(picture);
+      }
+    } else if (url?.startsWith("https://")) image_src = url;
     else if (url?.startsWith("storage:")) image_src = signed.get(url.slice(8)) ?? null;
-    return { ...g, image_src, motif: url?.startsWith("motif:") ? url.slice(6) : g.id };
+    return { ...g, image_credit, image_src, motif: url?.startsWith("motif:") ? url.slice(6) : g.id };
   });
 }
 
