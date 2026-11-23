@@ -73,6 +73,10 @@ Die Auftraggeber können die App erst nach dem Hosting selbst anklicken. Bis dah
 Abstimmungen) nach sichtbaren Änderungen `node scripts/vorschau.cjs` ausführen und die Datei
 `vorschau/kompass-vorschau.html` schicken: eine klickbare Momentaufnahme aller Seiten in einer Datei.
 
+Am bequemsten sehen sie die Vorschau als veröffentlichte Seite direkt in Claude:
+`node scripts/vorschau-artifact.cjs` wandelt die Datei um (ohne Dokumentgerüst und ohne tecis-Wortmarke),
+danach auf https://claude.ai/artifact/LNjcySQY2WjFZCqTu2KPot neu veröffentlichen (dieselbe Adresse behalten).
+
 Begriffe aus ihrem System: Termine heißen S1, S2, S3, Service (SV), Recruiting (RC); je Person gibt es dort
 „Umsatz / Prognose / Zielwert" und „Gem. Volumen" (gemeldetes Volumen). Echte Namen und Vermittlernummern
 aus Screenshots gehören nie ins Repository.
