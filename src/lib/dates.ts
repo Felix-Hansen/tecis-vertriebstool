@@ -7,6 +7,12 @@ export function todayISO(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
 }
 
+/** Aktuelle Stunde in Deutschland (0–23) */
+export function currentHour(now = new Date()): number {
+  // en-GB statt de-DE: Im Deutschen kommt „09 Uhr" zurück, was sich nicht als Zahl lesen lässt.
+  return Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: TZ }).format(now));
+}
+
 export function parseISO(iso: string): Date {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d));

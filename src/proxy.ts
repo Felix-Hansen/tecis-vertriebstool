@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const PUBLIC_PATHS = ["/login", "/passwort-vergessen", "/passwort-neu"];
+
 /**
  * Frischt die Supabase-Sitzung auf und leitet nicht angemeldete Besucher zum Login.
  * Das ist nur die erste, schnelle Prüfung – die eigentliche Autorisierung passiert
@@ -28,15 +30,17 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
 
-  if (!signedIn && path !== "/login") {
+  if (!signedIn && !PUBLIC_PATHS.includes(path)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
-  if (signedIn && path === "/login") {
+  // /passwort-neu bleibt auch angemeldet erreichbar: Der Link aus der E-Mail muss immer funktionieren.
+  if (signedIn && (path === "/login" || path === "/passwort-vergessen")) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
+    url.search = "";
     return NextResponse.redirect(url);
   }
   return response;

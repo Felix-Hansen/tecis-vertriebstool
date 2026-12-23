@@ -24,6 +24,13 @@ export async function createClient() {
   });
 }
 
+/** Client ohne Sitzung und ohne besondere Rechte, z. B. zum Anfordern einer Passwort-E-Mail. */
+export function createAnonClient() {
+  return createPlainClient<Database>(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 /**
  * Service-Client: umgeht Row Level Security. Nur für Administrationsaufgaben verwenden,
  * die vorher ausdrücklich auf Admin-Berechtigung geprüft wurden (z. B. Benutzer anlegen).
