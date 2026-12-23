@@ -136,7 +136,8 @@ Rechtematrix (z. B. Module je Stufe freischalten) ist für Phase 4 vorgesehen.
 
 1. **Jetzt:** Prototyp mit Demo-Daten ausprobieren, Rückmeldungen sammeln.
 2. **Go-live Pilot (1–2 Wochen):** Supabase + Vercel einrichten, echte Konten für ein Pilotteam,
-   Fotosuche aktivieren, Feinschliff nach Feedback, Passwort-zurücksetzen per E-Mail.
+   Fotosuche aktivieren, Feinschliff nach Feedback. Passwort-zurücksetzen per E-Mail ist
+   gebaut und braucht beim Go-live nur noch einen E-Mail-Versand (SMTP, siehe README).
 3. **Phase 4a:** Abrechnungsimport (CSV/Excel zuerst, PDF danach) mit Vorschau, Dublettenprüfung, Freigabe.
 4. **Phase 4b:** Erinnerungen (E-Mail, später Push) im Wochenrhythmus; Team-Wochenbericht.
 5. **Phase 4c:** Bestandsprovision, Volumenrechner nach Anlage 4, Qualitätsquote, granulare Rechtematrix.

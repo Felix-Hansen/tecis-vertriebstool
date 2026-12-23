@@ -57,6 +57,9 @@ Der letzte Befehl prüft das Rechtekonzept (wer darf was sehen und ändern) gege
 1. Supabase-Projekt in **Frankfurt (eu-central-1)** anlegen.
 2. Migrationen aus `supabase/migrations` einspielen (**ohne** `seed.sql`, das sind nur Demo-Daten).
 3. In Supabase unter Authentication die Selbstregistrierung ausschalten.
+   Unter Authentication außerdem für „Passwort vergessen": Site URL auf die Adresse der App setzen, die Vorlage
+   „Reset password" mit `supabase/templates/recovery.html` füllen und einen eigenen E-Mail-Versand (SMTP)
+   eintragen. Der eingebaute Versand von Supabase ist nur zum Testen gedacht.
 4. Projekt bei Vercel aus diesem Repository importieren und die drei Variablen aus `.env.example` setzen.
 5. Ersten Administrator anlegen (siehe `docs/KONZEPT.md`, Roadmap Schritt 2 – wird beim Go-live gemeinsam gemacht).
 

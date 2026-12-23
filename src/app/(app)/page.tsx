@@ -8,7 +8,7 @@ import { courseStatus, LinkButton, Progress, type BadgeTone } from "@/components
 import { getSession } from "@/lib/auth";
 import { evaluate, levelMap, nextStep, pathTo } from "@/lib/career";
 import { getConfig, getReportedVolumes, getSettledVolumes, getTeam, sumFor } from "@/lib/data";
-import { formatDate, formatDayLong, monthLabel, monthProgress, monthStart, todayISO } from "@/lib/dates";
+import { currentHour, formatDate, formatDayLong, monthLabel, monthProgress, monthStart, todayISO } from "@/lib/dates";
 import { clamp01, compact, firstName, num } from "@/lib/format";
 import { resolveFunnel } from "@/lib/funnel";
 import { withImages } from "@/lib/goal-images";
@@ -19,7 +19,7 @@ import { ReportSaleForm } from "./vorgaenge/deal-forms";
 export const metadata = { title: "Heute" };
 
 function greeting() {
-  const hour = Number(new Intl.DateTimeFormat("de-DE", { hour: "numeric", hour12: false, timeZone: "Europe/Berlin" }).format(new Date()));
+  const hour = currentHour();
   if (hour < 11) return "Guten Morgen";
   if (hour < 18) return "Hallo";
   return "Guten Abend";
